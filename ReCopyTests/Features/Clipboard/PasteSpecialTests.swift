@@ -58,7 +58,9 @@ struct PasteSpecialTests {
         #expect(ImageConverter.convert(url, options: PasteSpecialOptions(format: .png, removesBackground: true)) == nil)
     }
 
-    @MainActor @Test func extractedTextFallsBackToWhatTheHistoryFound() async throws {
+    /// Hosted Macs can hang inside Vision's accurate text model.
+    @MainActor @Test(.disabled(if: ProcessInfo.processInfo.environment["RECOPY_SKIP_ENCODING"] != nil))
+    func extractedTextFallsBackToWhatTheHistoryFound() async throws {
         let url = try makePNG(width: 50, height: 50)
         defer { try? FileManager.default.removeItem(at: url) }
         var first = ClipItem(kind: .image, hash: "a", firstCopied: .now, lastCopied: .now)

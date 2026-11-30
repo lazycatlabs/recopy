@@ -72,6 +72,14 @@ extension ShareHTTP {
       view.setUint32(8, sealed.length, true);
       return poly1305(once, [context, sealed, lengths]);
     }
+    function seal(key, nonce, data, context) {
+      const out = new Uint8Array(12 + data.length + 16), end = 12 + data.length;
+      out.set(nonce);
+      out.set(data, 12);
+      chacha(key, nonce, 1, out, 12, end);
+      out.set(mac(key, nonce, out.subarray(12, end), utf8(context)), end);
+      return out;
+    }
     function open(key, box, context) {
       if (box.length < 28) throw new Error('short');
       const nonce = box.slice(0, 12), end = box.length - 16;

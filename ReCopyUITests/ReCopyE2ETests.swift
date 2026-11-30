@@ -1148,6 +1148,37 @@ extension ReCopyE2ETests {
         return url
     }
 
+    func test22cReceiveTextAndAPhotoFromAPhone() throws {
+        launch(open: "receive")
+        let base = try shareURL(screenshotName: "52-receive-qr")
+        XCTAssertTrue(try unsealed(base, "meta").contains("Send Photos or Files"), "The phone gets a page to send from")
+
+        try upload(base, id: "a", kind: "text", name: "", Data("Sent from my phone".utf8))
+        XCTAssertTrue(waitUntil { self.clipboard.string(forType: .string) == "Sent from my phone" }, "The text is copied")
+        try upload(base, id: "b", kind: "file", name: "IMG_0001.png", Data(contentsOf: samplePNG()))
+        XCTAssertTrue(waitUntil { self.text(of: self.element("share.received")) == "2 items received" })
+        XCTAssertTrue(waitUntil { NSImage(pasteboard: self.clipboard)?.size.width == 800 }, "The photo is copied as an image")
+        screenshot(app.windows["share"], "53-receive-two-items")
+
+        send("panel")
+        XCTAssertTrue(element("panel.search").waitForExistence(timeout: timeout))
+        XCTAssertTrue(row(containing: "Sent from my phone").exists, "The text is in the history")
+        XCTAssertTrue(row(containing: "Image (800").exists, "So is the photo")
+        screenshot(panel, "54-received-in-history")
+    }
+
+    private func upload(_ base: URL, id: String, kind: String, name: String, _ data: Data) throws {
+        let start = #"{"kind":"\#(kind)","name":"\#(name)","size":\#(data.count)}"#
+        for (index, piece) in [Data(start.utf8), data].enumerated() {
+            let path = "up/\(id)/\(index)"
+            var request = URLRequest(url: base.appending(path: path))
+            request.httpMethod = "POST"
+            request.httpBody = try ChaChaPoly.seal(piece, using: key(of: base), authenticating: Data(path.utf8)).combined
+            let response = try result { try await URLSession.shared.data(for: request).1 }
+            XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 200)
+        }
+    }
+
     private func key(of base: URL) throws -> SymmetricKey {
         let fragment = try XCTUnwrap(base.fragment).replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
         return SymmetricKey(data: try XCTUnwrap(Data(base64Encoded: fragment + "=")))

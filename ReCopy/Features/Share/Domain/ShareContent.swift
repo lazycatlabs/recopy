@@ -7,10 +7,18 @@ nonisolated struct SharedFile: Sendable, Equatable {
     var name: String
 }
 
-/// What a QR share serves: an entry's text, or its files (an image entry is its PNG).
+/// Something a phone sent to ReCopy. A file is in a temporary place, for the receiver to move.
+nonisolated enum ReceivedItem: Sendable, Equatable {
+    case text(String)
+    case file(name: String, url: URL)
+}
+
+/// What a QR share serves: an entry's text, or its files (an image entry is its PNG); or, the other way round, a page
+/// where the phone sends text and files to ReCopy.
 nonisolated enum ShareContent: Sendable, Equatable {
     case text(String, isLink: Bool)
     case files([SharedFile])
+    case inbox
 
     var files: [SharedFile] {
         if case .files(let urls) = self { return urls }
@@ -25,10 +33,12 @@ nonisolated enum ShareRoute: Equatable {
     case meta
     /// One piece of a file, encrypted.
     case chunk(file: Int, index: Int)
+    /// When receiving: what's coming (index 0), then its pieces, encrypted.
+    case upload(id: String, index: Int)
     case notFound
 
-    /// Reads the request line ("GET /<token>/f/0/3 HTTP/1.1").
-    init(request: String, token: String, fileCount: Int) {
+    /// Reads the request line ("GET /<token>/f/0/3 HTTP/1.1", "POST /<token>/up/<id>/1 HTTP/1.1").
+    init(request: String, token: String, fileCount: Int, receives: Bool = false) {
         let parts = request.prefix { $0 != "\r" && $0 != "\n" }.split(separator: " ")
         let segments = parts.count < 2 ? [] : parts[1].split(separator: "/").map(String.init)
         guard segments.first == token else { self = .notFound; return }
@@ -39,6 +49,9 @@ nonisolated enum ShareRoute: Equatable {
         case ("GET", 4) where segments[1] == "f":
             guard let file = Int(segments[2]), (0..<fileCount).contains(file), let index else { self = .notFound; return }
             self = .chunk(file: file, index: index)
+        case ("POST", 4) where receives && segments[1] == "up":
+            guard let index else { self = .notFound; return }
+            self = .upload(id: segments[2], index: index)
         default: self = .notFound
         }
     }
@@ -49,9 +62,18 @@ nonisolated enum ShareRoute: Equatable {
         case .page, .notFound: ""
         case .meta: "meta"
         case let .chunk(file, index): "f/\(file)/\(index)"
+        case let .upload(id, index): "up/\(id)/\(index)"
         }
     }
 
+    /// The last path component only, without leading dots or a colon (Finder's separator), so a name can't point
+    /// outside the folder it's saved in or hide the file.
+    static func safeName(_ name: String) -> String {
+        let last = (name as NSString).lastPathComponent.replacingOccurrences(of: ":", with: "-")
+            .replacingOccurrences(of: "/", with: "-")
+        let trimmed = String(last.drop { $0 == "." }).trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? L(.receiveFileName) : trimmed
+    }
 }
 
 /// How much of a request has arrived: its head (request line and headers) and body once Content-Length bytes are in.

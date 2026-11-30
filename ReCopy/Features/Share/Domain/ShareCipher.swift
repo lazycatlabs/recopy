@@ -22,6 +22,9 @@ nonisolated struct ShareCipher: Sendable {
 
     /// What goes in the URL's fragment.
     var fragment: String { key.withUnsafeBytes { Data($0) }.base64URL }
+
+    /// How much longer a sealed message is: the nonce and the tag.
+    static let overhead = 12 + 16
 }
 
 nonisolated extension Data {

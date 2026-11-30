@@ -132,7 +132,10 @@ enum Metrics {
         static let maxRequestBytes = 16 * 1_024
         /// Files travel in pieces of this size, each encrypted on its own.
         static let chunkBytes = 1_024 * 1_024
-        /// Connections open at once.
+        static let maxUploadBytes = 200 * 1_024 * 1_024
+        static let maxTextBytes = 10 * 1_024 * 1_024
+        /// Uploads under way at once, and open connections; each connection holds at most one piece.
+        static let maxUploads = 4
         static let maxConnections = 16
         /// Larger pictures aren't loaded until the phone saves them.
         static let maxPreviewBytes = 20 * 1_024 * 1_024
