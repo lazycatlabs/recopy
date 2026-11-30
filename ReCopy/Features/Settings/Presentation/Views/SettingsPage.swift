@@ -63,7 +63,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .history: [.settingsKeepHistory, .settingsLinkPreviews, .settingsUniversalClipboard, .settingsTextRecognition,
                         .settingsRecognitionMode, .storageTitle, .storageUsed, .cleanupTitle, .cleanupPeriod]
         case .pasting: [.settingsPasteDirectly, .settingsSounds, .settingsCopySound, .settingsPasteSound]
-        case .appearance: [.settingsTextSize, .settingsShowToasts, .settingsWindowPosition]
+        case .appearance: [.settingsTextSize, .settingsShowToasts, .settingsToastAtPointer, .settingsWindowPosition]
         case .shortcuts: [.settingsShortcut, .actionPaste, .actionCopy, .actionsTitle, .shortcutQuickPaste, .pasteSpecialTitle,
                           .shortcutGroupAnywhere, .shortcutGroupWindow, .shortcutGroupEntry]
         case .groups: [.groupAdd, .groupNewName]

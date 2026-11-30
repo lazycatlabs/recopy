@@ -4289,6 +4289,23 @@
         }
       }
     },
+    "settingsToastAtPointer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show toasts next to the pointer"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tampilkan toast di dekat pointer"
+          }
+        }
+      }
+    },
     "settingsUniversalClipboard": {
       "extractionState": "manual",
       "localizations": {

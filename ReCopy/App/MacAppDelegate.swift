@@ -17,6 +17,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         panel.showSettings = { [weak self] in self?.showSettings() }
+        ToastPresenter.shared.followsPointer = { [weak self] in self?.container.session?.settings.toastAtPointer == true }
         container.onToast = { [weak self] message in
             // Next turn of the run loop: pasting hides the window first, so the toast goes on screen instead.
             DispatchQueue.main.async {
