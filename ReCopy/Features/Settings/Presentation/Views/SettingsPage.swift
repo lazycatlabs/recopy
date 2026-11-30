@@ -65,7 +65,6 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .pasting: [.settingsPasteDirectly, .settingsSounds, .settingsCopySound, .settingsPasteSound]
         case .appearance: [.settingsTextSize, .settingsShowToasts, .settingsToastAtPointer, .settingsWindowPosition]
         case .shortcuts: [.settingsShortcut, .actionPaste, .actionCopy, .actionsTitle, .shortcutQuickPaste, .pasteSpecialTitle,
-                          .shareTitle, .shortcutReceive,
                           .shortcutGroupAnywhere, .shortcutGroupWindow, .shortcutGroupEntry]
         case .groups: [.groupAdd, .groupNewName]
         case .privacy: [.settingsIgnoredApps, .settingsAddApp]

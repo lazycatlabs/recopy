@@ -513,20 +513,9 @@ extension ClipboardPanelController {
         }
     }
 
-    /// The global share shortcut: the QR code for the latest copy.
-    func shareLatest() {
-        guard let session else { return }
-        // The copy just made must be the latest, even if the clipboard wasn't checked since.
-        session.pasteboard.checkNow()
-        guard let item = ClipUseCases.latest(session.items) else { return ToastPresenter.shared.show(L(.shareNothing)) }
-        share(item, session: session)
-    }
-
     /// Serves the entry on the local network and shows the QR code a phone scans to open it.
     private func share(_ item: ClipItem, session: ClipboardSession) {
-        guard let content = session.shareContent(of: item) else {
-            return isVisible ? model.showToast(L(.shareNothing)) : ToastPresenter.shared.show(L(.shareNothing))
-        }
+        guard let content = session.shareContent(of: item) else { return model.showToast(L(.shareNothing)) }
         hide(restoringFocus: false)
         let server = LocalShareServer(content: content, title: item.title)
         MacWindows.show(id: SharePage.windowID, title: L(.shareTitle), size: Metrics.Share.windowSize,

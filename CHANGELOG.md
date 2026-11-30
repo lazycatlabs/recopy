@@ -3,6 +3,34 @@
 What changed in each version of ReCopy (called Copaste before). The newest version is first. Each version's section is also the text for
 its GitHub release (tag `vX.Y.Z`).
 
+## 0.16.0 — 2026-11-30
+
+### New
+
+- **Share with QR Code.** Pick it in Actions (⌘K) and scan the code with your phone to open the entry there: copy its
+  text or save its images and files. Both devices must be on the same network. What's sent is encrypted, and sharing
+  stops when you close the window, or after 10 minutes.
+- **Receive from Phone.** Pick it in the menu bar menu and scan the code to send text, photos and files to your Mac.
+  Text and photos join your history and are copied; other files are saved to Downloads. While recording is paused,
+  they're copied but not added to your history. A file can be up to 200 MB.
+- **Shortcuts for both.** ⌥⌃⌘R receives from your phone and ⌥⌃⌘S shares the latest copy, in any app. ⇧⌘S shares the
+  selected entry. Change them in Settings › Shortcuts.
+- **Paste the text in an image.** Paste Special can paste an image's text instead of the image. The first time can take
+  up to a minute while macOS gets ready.
+- **Remove an image's background.** Paste Special can keep only an image's subject.
+- **Annotate from Paste Special.** A button opens the image in the editor.
+- **Toasts next to the pointer.** Turn it on in Settings › Appearance.
+- **How to Install in the DMG**, in English and Indonesian. <!-- github-only -->
+
+### Fixed
+
+- **Short toasts are no longer cut off.**
+
+### Good to know
+
+- Share with QR Code and Receive from Phone use your local network without HTTPS. Others on the network can't read what
+  you send, but someone able to change the page on its way could. Avoid them on networks you don't trust.
+
 ## 0.15.0 — 2026-11-24
 
 ### New

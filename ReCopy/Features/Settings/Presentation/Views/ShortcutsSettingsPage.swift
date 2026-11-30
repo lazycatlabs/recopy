@@ -33,8 +33,6 @@ struct ShortcutsSettingsPage: View {
         case .open: "arrow.up.forward.app"
         case .annotate: "pencil.tip.crop.circle"
         case .save: "square.and.arrow.down"
-        case .receiveFromPhone: "iphone.and.arrow.forward.inward"
-        case .shareLatest, .share: "qrcode"
         case .pin: "pin"
         case .delete: "trash"
         }

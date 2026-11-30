@@ -69,25 +69,24 @@ nonisolated struct HotKeyBinding: Codable, Equatable, Sendable {
     }
 }
 
-/// The shortcuts that can be changed in Settings: the global ones (open the clipboard window, Paste Special or share
-/// the latest copy, receive from a phone), and the ones the clipboard window handles.
+/// The shortcuts that can be changed in Settings: the global ones (open the clipboard window, Paste Special the
+/// latest copy), and the ones the clipboard window handles.
 nonisolated enum Shortcut: String, CaseIterable, Identifiable, Sendable {
-    case openHistory, pasteSpecialLatest, receiveFromPhone, shareLatest
-    case paste, copy, pasteSpecial, actions, open, annotate, save, share, pin, delete
+    case openHistory, pasteSpecialLatest, paste, copy, pasteSpecial, actions, open, annotate, save, pin, delete
 
     var id: String { rawValue }
 
     /// The section it's listed in, in Settings.
     var group: ShortcutGroup {
         switch self {
-        case .openHistory, .pasteSpecialLatest, .receiveFromPhone, .shareLatest: .anywhere
+        case .openHistory, .pasteSpecialLatest: .anywhere
         case .paste, .copy, .pasteSpecial, .actions: .window
-        case .open, .annotate, .save, .share, .pin, .delete: .entry
+        case .open, .annotate, .save, .pin, .delete: .entry
         }
     }
 
     /// Only the global shortcuts work while another app is in front.
-    var isGlobal: Bool { group == .anywhere }
+    var isGlobal: Bool { self == .openHistory || self == .pasteSpecialLatest }
 
     var standard: HotKeyBinding {
         switch self {
@@ -95,9 +94,6 @@ nonisolated enum Shortcut: String, CaseIterable, Identifiable, Sendable {
         case .paste: Self.binding(kVK_Return, "\r", [])
         case .copy: Self.binding(kVK_Return, "\r", .command)
         case .pasteSpecialLatest: Self.binding(kVK_ANSI_V, "v", [.control, .command])
-        case .receiveFromPhone: Self.binding(kVK_ANSI_R, "r", [.control, .option, .command])
-        case .shareLatest: Self.binding(kVK_ANSI_S, "s", [.control, .option, .command])
-        case .share: Self.binding(kVK_ANSI_S, "s", [.shift, .command])
         case .pasteSpecial: Self.binding(kVK_Return, "\r", .option)
         case .actions: Self.binding(kVK_ANSI_K, "k", .command)
         case .open: Self.binding(kVK_ANSI_O, "o", .command)
@@ -114,9 +110,6 @@ nonisolated enum Shortcut: String, CaseIterable, Identifiable, Sendable {
         case .paste: L(.actionPaste)
         case .copy: L(.actionCopy)
         case .pasteSpecialLatest: L(.shortcutPasteSpecial)
-        case .receiveFromPhone: L(.shortcutReceive)
-        case .shareLatest: L(.shortcutShareLatest)
-        case .share: L(.shareTitle)
         case .pasteSpecial: L(.shortcutPasteSpecialSelected)
         case .actions: L(.actionsTitle)
         case .open: L(.actionOpen)

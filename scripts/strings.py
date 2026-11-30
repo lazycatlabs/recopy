@@ -101,7 +101,7 @@ S = {
     "pasteSpecialRemoveAudio": ("Remove audio", "Hapus audio"),
     # Share with QR code
     "shareTitle": ("Share with QR Code", "Bagikan dengan Kode QR"),
-    "menuReceiveFromPhone": ("Receive from Phone…  %@", "Terima dari Ponsel…  %@"),
+    "menuReceiveFromPhone": ("Receive from Phone…", "Terima dari Ponsel…"),
     "receiveTitle": ("Send to ReCopy", "Kirim ke ReCopy"),
     "receiveHint": ("Scan with your phone’s camera, then send text, photos or files. They’re added to your history and copied. Both devices must be on the same network.", "Pindai dengan kamera ponsel, lalu kirim teks, foto, atau file. Semuanya masuk ke riwayat dan langsung tersalin. Kedua perangkat harus berada di jaringan yang sama."),
     "receiveCount": ({"one": "%lld item received", "other": "%lld items received"}, "%lld item diterima"),
@@ -423,8 +423,6 @@ S = {
     "shortcutGroupAnywhere": ("In Any App", "Di Aplikasi Mana Pun"),
     "shortcutGroupWindow": ("Clipboard Window", "Jendela Clipboard"),
     "shortcutGroupEntry": ("Selected Entry", "Entri yang Dipilih"),
-    "shortcutReceive": ("Receive from phone", "Terima dari ponsel"),
-    "shortcutShareLatest": ("Share the latest copy with QR code", "Bagikan salinan terakhir dengan kode QR"),
     "shortcutPin": ("Pin or unpin", "Sematkan atau lepas sematan"),
     "shortcutNavigate": ("Move the selection", "Pindahkan pilihan"),
     "shortcutQuickPaste": ("Paste entry 1 to 9", "Tempel entri 1 sampai 9"),
