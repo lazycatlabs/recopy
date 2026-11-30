@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Builds ReCopy in Release and packages it for a GitHub release and the Homebrew cask:
-#   build/ReCopy-<version>.dmg   drag-to-Applications disk image
+#   build/ReCopy-<version>.dmg   drag-to-Applications disk image, with "How to Install.txt"
 #   build/ReCopy-<version>.zip   the same app, for `brew install --cask`
 #
 #   scripts/make_release.sh
@@ -78,6 +78,39 @@ fi
 echo "→ Packaging ReCopy $VERSION…"
 ditto "$APP" "$STAGING/ReCopy.app"
 ln -s /Applications "$STAGING/Applications"
+# Shown next to the app in the DMG window. Ad hoc builds aren't notarized, so they also need "Open Anyway".
+GATEKEEPER_EN="" GATEKEEPER_ID=""
+if [[ "$ADHOC" == 1 ]]; then
+  GATEKEEPER_EN="
+   This test build isn't notarized: if macOS won't open it, open System Settings › Privacy & Security and click
+   Open Anyway."
+  GATEKEEPER_ID="
+   Build uji ini belum dinotarisasi: jika macOS menolak membukanya, buka Pengaturan Sistem › Privasi & Keamanan,
+   lalu klik Tetap Buka."
+fi
+cat > "$STAGING/How to Install.txt" <<INSTALL
+How to install ReCopy $VERSION
+
+1. Drag ReCopy onto the Applications folder in this window.
+2. Eject this disk, then open ReCopy from Applications (or Spotlight).$GATEKEEPER_EN
+3. ReCopy lives in the menu bar. Press ⇧⌘V (changeable in Settings) to open your history.
+4. To paste straight into other apps, allow ReCopy in System Settings › Privacy & Security › Accessibility
+   when it asks.
+
+To update, drag the new ReCopy onto Applications and choose Replace. Your history stays in your vault folder.
+
+---
+
+Cara memasang ReCopy $VERSION
+
+1. Seret ReCopy ke folder Applications di jendela ini.
+2. Keluarkan disk ini, lalu buka ReCopy dari Applications (atau Spotlight).$GATEKEEPER_ID
+3. ReCopy ada di bar menu. Tekan ⇧⌘V (bisa diubah di Pengaturan) untuk membuka riwayat.
+4. Agar bisa langsung menempel ke aplikasi lain, izinkan ReCopy di Pengaturan Sistem › Privasi & Keamanan ›
+   Aksesibilitas saat diminta.
+
+Untuk memperbarui, seret ReCopy yang baru ke Applications dan pilih Ganti. Riwayat tetap ada di folder vault Anda.
+INSTALL
 rm -f "$DMG" "$ZIP"
 hdiutil create -volname "ReCopy $VERSION" -srcfolder "$STAGING" -fs HFS+ -format UDZO -ov "$DMG" -quiet
 hdiutil verify "$DMG" -quiet
