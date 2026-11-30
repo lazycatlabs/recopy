@@ -3,6 +3,7 @@ import Foundation
 /// What can be done with an entry. Which ones apply depends on its kind.
 nonisolated enum ClipAction: String, CaseIterable, Identifiable, Sendable {
     case paste, copy, pasteSpecial, open, composeEmail, copyHex, copyRGB, copyHSL, annotate, saveToFile, revealInFinder
+    case shareQR
     case pin, delete
 
     var id: String { rawValue }
@@ -18,7 +19,7 @@ nonisolated enum ClipAction: String, CaseIterable, Identifiable, Sendable {
         case .file: actions += [.open, .revealInFinder]
         case .text: actions.append(.saveToFile)
         }
-        return actions + [.pin, .delete]
+        return actions + [.shareQR, .pin, .delete]
     }
 
     var symbolName: String {
@@ -32,6 +33,7 @@ nonisolated enum ClipAction: String, CaseIterable, Identifiable, Sendable {
         case .annotate: "pencil.tip.crop.circle"
         case .saveToFile: "square.and.arrow.down"
         case .revealInFinder: "folder"
+        case .shareQR: "qrcode"
         case .pin: "pin"
         case .delete: "trash"
         }
@@ -50,6 +52,7 @@ nonisolated enum ClipAction: String, CaseIterable, Identifiable, Sendable {
         case .annotate: L(.actionAnnotate)
         case .saveToFile: L(.actionSaveToFile)
         case .revealInFinder: L(.actionRevealInFinder)
+        case .shareQR: L(.actionShareQR)
         case .pin: item.pinned ? L(.actionUnpin) : L(.actionPin)
         case .delete: L(.actionDelete)
         }

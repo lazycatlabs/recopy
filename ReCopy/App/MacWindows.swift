@@ -10,10 +10,13 @@ import SwiftUI
 enum MacWindows {
     private static var windows: [String: NSWindow] = [:]
     private static var closeObserver: Any?
+    private static var closeHandlers: [String: () -> Void] = [:]
 
-    /// - Parameter fullSize: content under a transparent title bar, as a sidebar window (Settings) wants.
+    /// - Parameters:
+    ///   - fullSize: content under a transparent title bar, as a sidebar window (Settings) wants.
+    ///   - onClose: called when the window closes, or when its content is replaced by the next `show`.
     static func show<Content: View>(id: String, title: String, size: CGSize, fullSize: Bool = false,
-                                    @ViewBuilder content: () -> Content) {
+                                    onClose: (() -> Void)? = nil, @ViewBuilder content: () -> Content) {
         let window = windows[id] ?? {
             var style: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .resizable]
             if fullSize { style.insert(.fullSizeContentView) }
@@ -27,6 +30,8 @@ enum MacWindows {
             return window
         }()
         window.title = title
+        closeHandlers.removeValue(forKey: id)?()
+        closeHandlers[id] = onClose
         window.contentView = NSHostingView(rootView: content())
         if !window.isVisible { center(window) }
         observeClosing()
@@ -65,7 +70,8 @@ enum MacWindows {
         closeObserver = NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: nil, queue: .main) { note in
             let closing = note.object as? NSWindow
             MainActor.assumeIsolated {
-                guard let closing, windows.values.contains(where: { $0 === closing }) else { return }
+                guard let closing, let id = windows.first(where: { $0.value === closing })?.key else { return }
+                closeHandlers.removeValue(forKey: id)?()
                 if !windows.values.contains(where: { $0 !== closing && $0.isVisible }) {
                     NSApp.setActivationPolicy(.accessory)
                 }

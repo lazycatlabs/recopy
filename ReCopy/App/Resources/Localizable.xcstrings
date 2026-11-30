@@ -484,6 +484,23 @@
         }
       }
     },
+    "actionShareQR": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share with QR Code…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bagikan dengan Kode QR…"
+          }
+        }
+      }
+    },
     "actionUndo": {
       "extractionState": "manual",
       "localizations": {
@@ -4438,6 +4455,227 @@
           "stringUnit": {
             "state": "translated",
             "value": "Seret jendela lewat bilah atas atau bawahnya. Garis bantu menunjukkan tengah layar, dan jendela menempel ke sana."
+          }
+        }
+      }
+    },
+    "shareFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can’t share on this network"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak bisa berbagi di jaringan ini"
+          }
+        }
+      }
+    },
+    "shareFailedDetail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect this Mac to Wi-Fi or Ethernet and try again."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hubungkan Mac ini ke Wi-Fi atau Ethernet, lalu coba lagi."
+          }
+        }
+      }
+    },
+    "shareHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan with your phone’s camera. Both devices must be on the same network. Sharing stops when this window closes."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pindai dengan kamera ponsel. Kedua perangkat harus berada di jaringan yang sama. Berbagi berhenti saat jendela ini ditutup."
+          }
+        }
+      }
+    },
+    "shareNothing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This entry has nothing to share"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entri ini tidak punya isi untuk dibagikan"
+          }
+        }
+      }
+    },
+    "shareQRCode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR code"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kode QR"
+          }
+        }
+      }
+    },
+    "shareStop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop Sharing"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berhenti Berbagi"
+          }
+        }
+      }
+    },
+    "shareTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share with QR Code"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bagikan dengan Kode QR"
+          }
+        }
+      }
+    },
+    "shareWebCopied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tersalin"
+          }
+        }
+      }
+    },
+    "shareWebCopy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salin"
+          }
+        }
+      }
+    },
+    "shareWebFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t load the file. Is ReCopy still showing the QR code?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gagal memuat file. Apakah ReCopy masih menampilkan kode QR?"
+          }
+        }
+      }
+    },
+    "shareWebOpen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open link"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka tautan"
+          }
+        }
+      }
+    },
+    "shareWebSave": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simpan %@"
+          }
+        }
+      }
+    },
+    "shareWebUnavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can’t open this. Scan the QR code again, or use the whole link."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak bisa dibuka. Pindai lagi kode QR, atau gunakan tautan lengkapnya."
           }
         }
       }

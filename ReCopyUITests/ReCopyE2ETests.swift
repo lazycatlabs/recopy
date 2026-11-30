@@ -1,5 +1,7 @@
 import AppKit
 import AVFoundation
+import CoreImage
+import CryptoKit
 import XCTest
 
 /// End-to-end tests: launch the real app (in its `-e2e` mode: a throwaway vault with sample entries, a private
@@ -1089,5 +1091,80 @@ extension ReCopyE2ETests {
         XCTAssertTrue(element("panel.search").waitForExistence(timeout: timeout))
         app.typeKey(.return, modifierFlags: .option)
         XCTAssertTrue(element("pasteSpecialPanel").waitForExistence(timeout: timeout))
+    }
+}
+
+// Share with QR Code. An extension, so the class body stays under SwiftLint's limit.
+extension ReCopyE2ETests {
+    func test22ShareImageWithQRCode() throws {
+        launch(open: "panel:image")
+        let base = try shareSelectedEntry(screenshotName: "50-share-image-qr")
+        let meta = try unsealed(base, "meta")
+        XCTAssertTrue(meta.contains("Save Image.png"), "Saved under a readable name, not the vault's")
+        XCTAssertFalse(try fetch(base).text.contains("Image.png"), "The page itself says nothing about the entry")
+        XCTAssertNotNil(NSImage(data: try unsealedData(base, "f/0/0")), "The picture itself is served")
+        let wrong = try fetch(base.deletingLastPathComponent().appending(path: "wrong-token/"))
+        XCTAssertEqual(wrong.status, 404, "Another token gets nothing")
+        element("share.stop").click()
+        XCTAssertTrue(waitUntil { !self.app.windows["share"].exists }, "Stop Sharing closes the window")
+        XCTAssertThrowsError(try fetch(base), "Nothing is served once it's closed")
+    }
+
+    func test22bShareTextWithQRCode() throws {
+        launch(open: "panel")
+        XCTAssertTrue(element("panel.search").waitForExistence(timeout: timeout))
+        let hsl = row(containing: "hsl(211")
+        XCTAssertTrue(hsl.waitForExistence(timeout: timeout))
+        hsl.click()
+        let base = try shareSelectedEntry(screenshotName: "51-share-text-qr")
+        XCTAssertTrue(try unsealed(base, "meta").contains("hsl(211"), "The page gets the text to copy")
+    }
+
+    /// Opens Share with QR Code from Actions (⌘K) and checks the QR code holds the URL shown under it.
+    private func shareSelectedEntry(screenshotName: String) throws -> URL {
+        XCTAssertTrue(element("panel.search").waitForExistence(timeout: timeout))
+        panel.typeKey("k", modifierFlags: .command)
+        let menu = element("panel.actionsMenu")
+        XCTAssertTrue(menu.waitForExistence(timeout: timeout))
+        // Its label ends with the shortcut's keys.
+        menu.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Share with QR Code'")).firstMatch.click()
+        return try shareURL(screenshotName: screenshotName)
+    }
+
+    /// The URL in the share window, once the server's ready, checking the QR code holds it.
+    private func shareURL(screenshotName: String) throws -> URL {
+        let window = app.windows["share"]
+        XCTAssertTrue(window.waitForExistence(timeout: timeout), "The share window opens")
+        let label = element("share.url")
+        XCTAssertTrue(label.waitForExistence(timeout: timeout), "The server starts")
+        let url = try XCTUnwrap(URL(string: text(of: label)))
+        screenshot(window, screenshotName)
+        let shot = element("share.qr").screenshot().image
+        var rect = CGRect(origin: .zero, size: shot.size)
+        let cgImage = try XCTUnwrap(shot.cgImage(forProposedRect: &rect, context: nil, hints: nil))
+        let detector = CIDetector(ofType: CIDetectorTypeQRCode, context: nil, options: nil)
+        let decoded = detector?.features(in: CIImage(cgImage: cgImage)).compactMap { ($0 as? CIQRCodeFeature)?.messageString }
+        XCTAssertEqual(decoded, [url.absoluteString], "A camera reads the URL from the QR code")
+        return url
+    }
+
+    private func key(of base: URL) throws -> SymmetricKey {
+        let fragment = try XCTUnwrap(base.fragment).replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        return SymmetricKey(data: try XCTUnwrap(Data(base64Encoded: fragment + "=")))
+    }
+
+    private func unsealedData(_ base: URL, _ path: String) throws -> Data {
+        let box = try ChaChaPoly.SealedBox(combined: try fetch(base.appending(path: path)).data)
+        return try ChaChaPoly.open(box, using: key(of: base), authenticating: Data(path.utf8))
+    }
+
+    private func unsealed(_ base: URL, _ path: String) throws -> String {
+        String(bytes: try unsealedData(base, path), encoding: .utf8) ?? ""
+    }
+
+    private func fetch(_ url: URL) throws -> (data: Data, text: String, type: String?, status: Int) {
+        let (data, response) = try result { try await URLSession.shared.data(from: url) }
+        let http = response as? HTTPURLResponse
+        return (data, String(bytes: data, encoding: .utf8) ?? "", http?.value(forHTTPHeaderField: "Content-Type"), http?.statusCode ?? 0)
     }
 }
