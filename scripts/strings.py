@@ -352,6 +352,7 @@ S = {
     "settingsAppearance": ("Appearance", "Tampilan"),
     "settingsTextSize": ("Text size", "Ukuran teks"),
     "settingsShowToasts": ("Show a toast when copying and pasting", "Tampilkan toast saat menyalin dan menempel"),
+    "settingsToastAtPointer": ("Show toasts next to the pointer", "Tampilkan toast di dekat pointer"),
     "textSizeSmall": ("Small", "Kecil"),
     "textSizeDefault": ("System", "Sistem"),
     "textSizeLarge": ("Large", "Besar"),

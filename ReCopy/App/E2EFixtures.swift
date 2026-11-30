@@ -41,6 +41,7 @@ enum E2EFixtures {
         case "welcome": delegate.showWelcome()
         case "annotate": if let image { delegate.panel.perform(.annotate, on: image) }
         case "hide": delegate.panel.hide()
+        case "toast": delegate.panel.showToast("Copied")
         // The global Paste Special shortcut (global shortcuts are off in E2E runs).
         case "pasteSpecial": delegate.panel.pasteSpecialLatest()
         // An image file copied in Finder. Written by the app: the test runner's own files are in its sandbox.

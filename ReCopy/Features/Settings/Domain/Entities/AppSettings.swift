@@ -63,6 +63,8 @@ nonisolated struct AppSettings: Codable, Equatable, Sendable {
     var saveUniversalClipboard = true
     /// A short confirmation on screen after copying or pasting.
     var showToasts = true
+    /// Shows toasts next to the pointer instead of at the bottom of the clipboard window or the screen.
+    var toastAtPointer = false
     /// A sound when something is copied, and when ReCopy pastes.
     var copySound = ClipSound.none
     var pasteSound = ClipSound.none

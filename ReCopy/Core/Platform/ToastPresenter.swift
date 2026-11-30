@@ -1,10 +1,13 @@
 import AppKit
 import SwiftUI
 
-/// Shows a toast near the bottom of the screen the pointer is on, over every app, then fades it out.
+/// Shows a toast near the bottom of the screen the pointer is on, or next to the pointer, over every app, then fades it out.
 /// It never takes the keyboard or the mouse.
 final class ToastPresenter {
     static let shared = ToastPresenter()
+
+    /// Whether toasts appear next to the pointer; set by the app delegate from the settings.
+    var followsPointer: () -> Bool = { false }
 
     private var panel: NSPanel?
     private var hideTask: Task<Void, Never>?
@@ -12,13 +15,16 @@ final class ToastPresenter {
     func show(_ message: String) {
         let panel = panel ?? makePanel()
         self.panel = panel
-        let host = NSHostingView(rootView: ToastLabel(message: message).padding(Spacing.xxl))
+        let host = NSHostingView(rootView: ToastLabel(message: message).fixedSize().padding(Spacing.xxl))
         panel.contentView = host
         let size = host.fittingSize
-        let screen = NSScreen.screens.first { NSMouseInRect(NSEvent.mouseLocation, $0.frame, false) } ?? NSScreen.main
+        let pointer = NSEvent.mouseLocation
+        let screen = NSScreen.screens.first { NSMouseInRect(pointer, $0.frame, false) } ?? NSScreen.main
         if let visible = screen?.visibleFrame {
-            panel.setFrame(NSRect(x: visible.midX - size.width / 2, y: visible.minY + Metrics.Toast.bottomOffset,
-                                  width: size.width, height: size.height), display: true)
+            let origin = followsPointer()
+                ? PanelPlacement.origin(topLeftAt: pointer, size: size, in: visible)
+                : CGPoint(x: visible.midX - size.width / 2, y: visible.minY + Metrics.Toast.bottomOffset)
+            panel.setFrame(NSRect(origin: origin, size: size), display: true)
         }
         panel.alphaValue = 1
         panel.orderFrontRegardless()

@@ -262,6 +262,22 @@ final class ReCopyE2ETests: XCTestCase {
         XCTAssertTrue(app.buttons["settings.centerWindow"].exists, "Window position can be reset")
         screenshot(settings, "20-settings-appearance")
 
+        // With the toast setting on, a copy's toast shows on screen next to the pointer, not in the clipboard window.
+        element("settings.toastAtPointer").click()
+        send("panel:image")
+        XCTAssertTrue(element("panel.search").waitForExistence(timeout: timeout))
+        row(containing: "#FF8C3C").click()
+        let pointer = row(containing: "#FF8C3C").frame
+        send("toast")
+        let toast = element("toast")
+        XCTAssertTrue(toast.waitForExistence(timeout: timeout))
+        XCTAssertFalse(element("panel.toast").exists)
+        XCTAssertTrue(abs(toast.frame.minY - pointer.midY) < 60 && abs(toast.frame.minX - pointer.midX) < 60,
+                      "\(toast.frame) is next to the pointer at \(pointer)")
+        screenshot(toast, "20b-toast-at-pointer")
+        send("hide")
+        settings.click()
+
         openSettingsPage("groups", in: settings)
         XCTAssertEqual(settings.textFields.matching(identifier: "settings.groupName").count, 2)
         settings.buttons["settings.addGroup"].click()

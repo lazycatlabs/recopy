@@ -18,6 +18,10 @@ struct AppearanceSettingsPage: View {
             SettingsRow(L(.settingsShowToasts), symbol: "checkmark.bubble") {
                 SettingsToggle(L(.settingsShowToasts), isOn: $session.settings.showToasts)
             }
+            SettingsRow(L(.settingsToastAtPointer), symbol: "cursorarrow.rays") {
+                SettingsToggle(L(.settingsToastAtPointer), isOn: $session.settings.toastAtPointer)
+                    .accessibilityIdentifier("settings.toastAtPointer")
+            }
             SettingsRow(L(.settingsWindowPosition), symbol: "macwindow", subtitle: L(.settingsWindowPositionHint)) {
                 Button(L(.actionCenter)) { PanelPlacement.save(.zero) }.accessibilityIdentifier("settings.centerWindow")
             }

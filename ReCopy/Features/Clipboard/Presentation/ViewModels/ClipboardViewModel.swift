@@ -109,6 +109,7 @@ final class ClipboardViewModel {
     }
 
     func showToast(_ text: String) {
+        if ToastPresenter.shared.followsPointer() { return ToastPresenter.shared.show(text) }
         toast = text
         toastTask?.cancel()
         toastTask = Task {
