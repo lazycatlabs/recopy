@@ -1,7 +1,9 @@
 import CoreGraphics
+import CoreImage
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers
+import Vision
 
 /// Re-encodes an image file in another format, optionally smaller (Paste Special).
 nonisolated enum ImageConverter {
@@ -17,6 +19,11 @@ nonisolated enum ImageConverter {
             kCGImageSourceThumbnailMaxPixelSize: options.maxPixelSize(width: width, height: height),
         ]
         guard var image = CGImageSourceCreateThumbnailAtIndex(source, 0, decode as CFDictionary) else { return nil }
+        if options.removesBackground {
+            // No subject found: a failure, rather than the image pasted unchanged.
+            guard let subject = subject(of: image) else { return nil }
+            image = subject
+        }
         if !options.format.keepsTransparency, hasAlpha(image), let flat = flattened(image) { image = flat }
 
         let data: Data? = switch options.format {
@@ -59,6 +66,18 @@ nonisolated enum ImageConverter {
         </svg>
 
         """.utf8)
+    }
+
+    /// The image with everything but its subjects transparent, at the same size (on device, with Vision).
+    private static func subject(of image: CGImage) -> CGImage? {
+        let request = VNGenerateForegroundInstanceMaskRequest()
+        let handler = VNImageRequestHandler(cgImage: image)
+        guard (try? handler.perform([request])) != nil, let observation = request.results?.first,
+              let buffer = try? observation.generateMaskedImage(ofInstances: observation.allInstances, from: handler,
+                                                                 croppedToInstancesExtent: false)
+        else { return nil }
+        let masked = CIImage(cvPixelBuffer: buffer)
+        return CIContext().createCGImage(masked, from: masked.extent)
     }
 
     private static func hasAlpha(_ image: CGImage) -> Bool {

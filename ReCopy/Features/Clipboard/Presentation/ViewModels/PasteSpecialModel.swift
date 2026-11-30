@@ -22,6 +22,8 @@ final class PasteSpecialModel {
     }
     /// The conversions for `options`, once they're done; nil if one failed.
     private(set) var results: [ConvertedImage]?
+    /// The text found in the images, in list order, when extracting text; nil if none was found.
+    private(set) var text: String?
     private var resultOptions: PasteSpecialOptions?
 
     init(sources: [Source]) {
@@ -34,15 +36,24 @@ final class PasteSpecialModel {
     var items: [ClipItem] { sources.map(\.item) }
 
     /// Whether the preview shows the current options.
-    var isUpToDate: Bool { resultOptions == options && results != nil }
+    var isUpToDate: Bool { resultOptions == options && hasResult }
 
-    /// An image couldn't be read or converted with the current options (e.g. its file is gone).
-    var hasFailed: Bool { resultOptions == options && results == nil }
+    /// An image couldn't be read or converted with the current options (e.g. its file is gone), or held no text.
+    var hasFailed: Bool { resultOptions == options && !hasResult }
+
+    private var hasResult: Bool { options.extractsText ? text != nil : results != nil }
 
     /// Converts in the background for the size preview, once the options stop changing.
     func update() async {
         try? await Task.sleep(for: Metrics.PasteSpecial.debounce)
         guard !Task.isCancelled else { return }
+        if options.extractsText {
+            let found = await recognizedText()
+            guard !Task.isCancelled else { return }
+            text = found
+            resultOptions = options
+            return
+        }
         let urls = sources.map(\.url), options = options
         let converted = await Task.detached { Self.convert(urls, options: options) }.value
         guard !Task.isCancelled else { return }
@@ -53,6 +64,21 @@ final class PasteSpecialModel {
     /// The images to paste, in list order: the preview if it matches the options, otherwise converted now.
     func converted() -> [ConvertedImage]? {
         isUpToDate ? results : Self.convert(sources.map(\.url), options: options)
+    }
+
+    /// Each image's text, one after another with a blank line between. Read accurately even if the history already
+    /// read it fast (Settings › History), which can miss text; what the history found is only the fallback.
+    private func recognizedText() async -> String? {
+        var texts: [String] = []
+        for source in sources {
+            if let data = try? Data(contentsOf: source.url),
+               let found = await TextRecognitionDataSource.recognize(data, accurate: true) {
+                texts.append(found)
+            } else if let known = source.item.recognizedText {
+                texts.append(known)
+            }
+        }
+        return texts.isEmpty ? nil : texts.joined(separator: "\n\n")
     }
 
     /// One at a time, so several large images are never decoded together.

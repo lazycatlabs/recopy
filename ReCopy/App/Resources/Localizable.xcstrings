@@ -2776,6 +2776,23 @@
         }
       }
     },
+    "pasteSpecialExtractText": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste the text in the image"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempel teks di dalam gambar"
+          }
+        }
+      }
+    },
     "pasteSpecialFailed": {
       "extractionState": "manual",
       "localizations": {
@@ -2929,6 +2946,40 @@
         }
       }
     },
+    "pasteSpecialNoSubject": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No subject found to keep"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada objek yang bisa dipertahankan"
+          }
+        }
+      }
+    },
+    "pasteSpecialNoText": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No text found in the image"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada teks di dalam gambar"
+          }
+        }
+      }
+    },
     "pasteSpecialOriginal": {
       "extractionState": "manual",
       "localizations": {
@@ -3014,6 +3065,23 @@
         }
       }
     },
+    "pasteSpecialRecognizing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading text…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membaca teks…"
+          }
+        }
+      }
+    },
     "pasteSpecialReformat": {
       "extractionState": "manual",
       "localizations": {
@@ -3044,6 +3112,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hapus audio"
+          }
+        }
+      }
+    },
+    "pasteSpecialRemoveBackground": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove background"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapus latar belakang"
           }
         }
       }
@@ -3112,6 +3197,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ukuran"
+          }
+        }
+      }
+    },
+    "pasteSpecialTextFound": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld characters · %2$@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld karakter · %2$@"
           }
         }
       }

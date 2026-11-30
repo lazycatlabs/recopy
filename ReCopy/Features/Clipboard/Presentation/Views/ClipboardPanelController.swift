@@ -406,6 +406,10 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate {
         if let special = model.textPasteSpecial {
             session.writeFormatted(special.result, monospaced: special.options.style == .monospaced, for: special.items,
                                    pasting: pastes)
+        } else if let special = model.pasteSpecial, special.options.extractsText {
+            // Still reading, or nothing found: the sheet already says which.
+            guard special.isUpToDate, let text = special.text else { return }
+            session.writeFormatted(text, monospaced: false, for: special.items, pasting: pastes)
         } else if let special = model.pasteSpecial {
             guard let images = special.converted() else { return ToastPresenter.shared.show(L(.pasteSpecialFailed)) }
             guard session.writeConverted(images, format: special.options.format, for: special.items, pasting: pastes) else { return }
@@ -474,7 +478,11 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate {
             done()
         }
     }
+}
 
+// MARK: Annotating and saving
+
+extension ClipboardPanelController {
     private func annotate(_ item: ClipItem, session: ClipboardSession) {
         guard let image = session.blobURL(item.blob).flatMap(ImageCache.image) else { return }
         hide(restoringFocus: false)

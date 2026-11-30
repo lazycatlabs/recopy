@@ -34,6 +34,10 @@ nonisolated struct PasteSpecialOptions: Hashable, Sendable {
     var quality = 0.8
     /// 1 keeps the size; 0.5 halves the width and height.
     var scale = 1.0
+    /// Keeps only the subject (people, animals, objects), the rest made transparent (white in JPEG).
+    var removesBackground = false
+    /// Pastes the text found in the images instead of the images; the other options don't apply.
+    var extractsText = false
 
     static let scales = [1.0, 0.75, 0.5, 0.25]
     static let qualityRange = 0.1...1.0
