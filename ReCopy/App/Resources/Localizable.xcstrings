@@ -2357,13 +2357,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Receive from Phone…"
+            "value": "Receive from Phone…  %@"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terima dari Ponsel…"
+            "value": "Terima dari Ponsel…  %@"
           }
         }
       }
@@ -5083,6 +5083,23 @@
         }
       }
     },
+    "shortcutReceive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receive from phone"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terima dari ponsel"
+          }
+        }
+      }
+    },
     "shortcutSettings": {
       "extractionState": "manual",
       "localizations": {
@@ -5096,6 +5113,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Buka Pengaturan"
+          }
+        }
+      }
+    },
+    "shortcutShareLatest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share the latest copy with QR code"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bagikan salinan terakhir dengan kode QR"
           }
         }
       }

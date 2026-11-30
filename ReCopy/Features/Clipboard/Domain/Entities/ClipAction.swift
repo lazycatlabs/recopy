@@ -67,6 +67,7 @@ nonisolated enum ClipAction: String, CaseIterable, Identifiable, Sendable {
         case .open, .composeEmail: .open
         case .annotate: .annotate
         case .saveToFile: .save
+        case .shareQR: .share
         case .pin: .pin
         case .delete: .delete
         default: nil
