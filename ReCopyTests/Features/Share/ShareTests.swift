@@ -166,6 +166,8 @@ struct ShareTests {
         let board = NSPasteboard(name: .init(UUID().uuidString))
         let session = ClipboardSession(root: root, pasteboard: SystemPasteboard(pasteboard: board))
         session.receivedFilesFolder = root
+        // Reading text in the photo can hang hosted Macs, and every other test with it.
+        session.settings.textRecognition = false
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         try Data("old".utf8).write(to: root.appending(path: "Report.pdf"))
         func sent(_ name: String, _ data: Data) throws -> ReceivedItem {
