@@ -3,7 +3,8 @@ import Carbon.HIToolbox
 import SwiftUI
 
 /// ReCopy lives in the menu bar: a global shortcut (⇧⌘V unless changed in Settings) opens the floating clipboard window,
-/// another (⌃⌘V) opens Paste Special for the latest copy. ⌥↩ in the window opens it for the selected entry.
+/// others open Paste Special for the latest copy (⌃⌘V), receive from a phone (⌥⌃⌘R) or share the latest copy (⌥⌃⌘S).
+/// ⌥↩ in the window opens Paste Special for the selected entry.
 final class MacAppDelegate: NSObject, NSApplicationDelegate {
     let container: AppContainer = {
         #if DEBUG
@@ -47,6 +48,8 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
                 }
             },
             register(.pasteSpecialLatest) { [weak self] in self?.panel.pasteSpecialLatest() },
+            register(.receiveFromPhone) { [weak self] in self?.receiveFromPhone() },
+            register(.shareLatest) { [weak self] in self?.panel.shareLatest() },
         ]
     }
 
@@ -88,7 +91,7 @@ struct MacMenu: View {
         if let session = delegate.container.session {
             Toggle(L(.menuPause), isOn: Binding(get: { session.isPaused }, set: { session.isPaused = $0 }))
         }
-        Button(L(.menuReceiveFromPhone)) { delegate.receiveFromPhone() }
+        Button(L(.menuReceiveFromPhone(HotKeyStore.shared[.receiveFromPhone].displayText))) { delegate.receiveFromPhone() }
         Divider()
         Button(L(.supportFeedback)) { SupportLinks.feedback().map { _ = NSWorkspace.shared.open($0) } }
         Button(L(.supportBugReport)) { SupportLinks.bugReport().map { _ = NSWorkspace.shared.open($0) } }

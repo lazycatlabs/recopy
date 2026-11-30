@@ -1167,6 +1167,20 @@ extension ReCopyE2ETests {
         screenshot(panel, "54-received-in-history")
     }
 
+    /// The global shortcut's action (global shortcuts are off in E2E runs), and the window's own ⇧⌘S.
+    func test22dShareShortcuts() throws {
+        launch()
+        send("shareLatest")
+        _ = try shareURL(screenshotName: "55-share-latest")
+        element("share.stop").click()
+        XCTAssertTrue(waitUntil { !self.app.windows["share"].exists })
+        send("panel:image")
+        XCTAssertTrue(element("panel.search").waitForExistence(timeout: timeout))
+        panel.typeKey("s", modifierFlags: [.shift, .command])
+        let base = try shareURL(screenshotName: "56-share-selected")
+        XCTAssertTrue(try unsealed(base, "meta").contains("Image.png"), "⇧⌘S shares the selected entry")
+    }
+
     private func upload(_ base: URL, id: String, kind: String, name: String, _ data: Data) throws {
         let start = #"{"kind":"\#(kind)","name":"\#(name)","size":\#(data.count)}"#
         for (index, piece) in [Data(start.utf8), data].enumerated() {
