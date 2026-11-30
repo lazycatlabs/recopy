@@ -52,6 +52,25 @@ struct PasteSpecialTests {
         #expect(low.data.count < high.data.count)
     }
 
+    @Test func removingTheBackgroundOfAPlainImageFails() throws {
+        let url = try makePNG(width: 200, height: 200)
+        defer { try? FileManager.default.removeItem(at: url) }
+        #expect(ImageConverter.convert(url, options: PasteSpecialOptions(format: .png, removesBackground: true)) == nil)
+    }
+
+    @MainActor @Test func extractedTextFallsBackToWhatTheHistoryFound() async throws {
+        let url = try makePNG(width: 50, height: 50)
+        defer { try? FileManager.default.removeItem(at: url) }
+        var first = ClipItem(kind: .image, hash: "a", firstCopied: .now, lastCopied: .now)
+        first.recognizedText = "Hello"
+        var second = ClipItem(kind: .image, hash: "b", firstCopied: .now, lastCopied: .now)
+        second.recognizedText = "World"
+        let model = PasteSpecialModel(sources: [.init(item: first, url: url), .init(item: second, url: url)])
+        model.options.extractsText = true
+        await model.update()
+        #expect(model.isUpToDate && model.text == "Hello\n\nWorld")
+    }
+
     @Test func repeatedFileNamesGetANumber() {
         #expect(ClipUseCases.uniqueNames(["Image", "Image", "Photo", "Image"]) == ["Image", "Image 2", "Photo", "Image 3"])
     }

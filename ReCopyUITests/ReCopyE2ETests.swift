@@ -1041,3 +1041,29 @@ extension ReCopyE2ETests {
         return Int(value.prefix { $0.isNumber }) ?? -1
     }
 }
+
+// Paste Special for what's in an image.
+extension ReCopyE2ETests {
+    func test23PasteSpecialExtractsTextFromAnImage() {
+        openPasteSpecialForImage()
+        element("pasteSpecial.removeBackground").click()
+        let summary = element("pasteSpecial.summary")
+        XCTAssertTrue(waitUntil { self.text(of: summary).contains("No subject") || self.text(of: summary).contains("→") })
+        screenshot(element("pasteSpecialPanel"), "60-paste-special-remove-background")
+        element("pasteSpecial.removeBackground").click()
+        element("pasteSpecial.extractText").click()
+        // macOS prepares the accurate text model the first time, which takes up to a minute.
+        let read = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in self.text(of: summary).contains("characters") }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [read], timeout: 120), .completed, "The text is read")
+        screenshot(element("pasteSpecialPanel"), "61-paste-special-extract-text")
+        app.typeKey(.return, modifierFlags: .command)
+        XCTAssertTrue(waitUntil { self.clipboard.string(forType: .string)?.contains("Revenue") == true }, "And copied")
+    }
+
+    private func openPasteSpecialForImage() {
+        launch(open: "panel:image")
+        XCTAssertTrue(element("panel.search").waitForExistence(timeout: timeout))
+        app.typeKey(.return, modifierFlags: .option)
+        XCTAssertTrue(element("pasteSpecialPanel").waitForExistence(timeout: timeout))
+    }
+}
