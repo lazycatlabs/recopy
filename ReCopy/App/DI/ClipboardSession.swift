@@ -201,6 +201,23 @@ final class ClipboardSession {
         return name
     }
 
+    /// What a QR share serves: the image, the files that still exist (not folders), or the text.
+    func shareContent(of item: ClipItem) -> ShareContent? {
+        switch item.kind {
+        case .image:
+            return blobURL(item.blob).map { .files([SharedFile(url: $0, name: L(.imageFileName))]) }
+        case .file:
+            let files = (item.files ?? []).map { SharedFile(url: URL(filePath: $0.path), name: $0.name) }.filter {
+                (try? $0.url.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true
+            }
+            return files.isEmpty ? nil : .files(files)
+        case .text, .link, .email, .color:
+            guard let text = item.text, !text.isEmpty else { return nil }
+            let isWebLink = item.kind == .link && ["http", "https"].contains(URL(string: text)?.scheme?.lowercased())
+            return .text(text, isLink: isWebLink)
+        }
+    }
+
     /// The image file Paste Special reads: the entry's image, or the image file it points at.
     func imageURL(of item: ClipItem) -> URL? {
         guard item.isConvertibleImage else { return nil }

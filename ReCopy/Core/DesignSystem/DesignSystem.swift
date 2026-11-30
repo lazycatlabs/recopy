@@ -120,6 +120,24 @@ enum Metrics {
         static let languageListHeight: CGFloat = 170
     }
 
+    /// Sharing an entry to a phone with a QR code.
+    nonisolated enum Share {
+        static let windowSize = CGSize(width: 380, height: 500)
+        static let qrSize: CGFloat = 240
+        /// The icon on the phone's page, in pixels: 32 pt on a 3× screen.
+        static let webIconSize = 96
+        /// Sharing stops on its own after this, so a forgotten window doesn't keep serving the entry.
+        static let lifetime: Duration = .seconds(10 * 60)
+        /// A GET request line and headers fit in far less; anything longer is cut off and not found.
+        static let maxRequestBytes = 16 * 1_024
+        /// Files travel in pieces of this size, each encrypted on its own.
+        static let chunkBytes = 1_024 * 1_024
+        /// Connections open at once.
+        static let maxConnections = 16
+        /// Larger pictures aren't loaded until the phone saves them.
+        static let maxPreviewBytes = 20 * 1_024 * 1_024
+    }
+
     enum Annotate {
         static let windowSize = CGSize(width: 900, height: 680)
         static let swatch: CGFloat = 20

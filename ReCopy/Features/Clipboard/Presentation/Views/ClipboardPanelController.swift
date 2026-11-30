@@ -282,6 +282,7 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate {
             NSWorkspace.shared.activateFileViewerSelecting((item.files ?? []).map { URL(filePath: $0.path) })
         case .annotate: annotate(item, session: session)
         case .saveToFile: save(item, session: session)
+        case .shareQR: share(item, session: session)
         case .pin: session.togglePin(item)
         case .delete:
             model.moveSelection(by: 1, in: session)
@@ -487,7 +488,7 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate {
     }
 }
 
-// MARK: Annotating and saving
+// MARK: Annotating, saving and sharing
 
 extension ClipboardPanelController {
     private func annotate(_ item: ClipItem, session: ClipboardSession) {
@@ -509,6 +510,17 @@ extension ClipboardPanelController {
             } onCancel: {
                 MacWindows.close(id: "annotate")
             }
+        }
+    }
+
+    /// Serves the entry on the local network and shows the QR code a phone scans to open it.
+    private func share(_ item: ClipItem, session: ClipboardSession) {
+        guard let content = session.shareContent(of: item) else { return model.showToast(L(.shareNothing)) }
+        hide(restoringFocus: false)
+        let server = LocalShareServer(content: content, title: item.title)
+        MacWindows.show(id: SharePage.windowID, title: L(.shareTitle), size: Metrics.Share.windowSize,
+                        onClose: server.stop) {
+            SharePage(server: server)
         }
     }
 
