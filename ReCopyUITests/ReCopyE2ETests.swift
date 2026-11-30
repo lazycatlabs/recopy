@@ -1060,6 +1060,14 @@ extension ReCopyE2ETests {
         XCTAssertTrue(waitUntil { self.clipboard.string(forType: .string)?.contains("Revenue") == true }, "And copied")
     }
 
+    func test23bPasteSpecialOpensAnnotate() {
+        openPasteSpecialForImage()
+        screenshot(element("pasteSpecialPanel"), "62-paste-special-annotate")
+        element("pasteSpecial.annotate").click()
+        XCTAssertTrue(app.windows["annotate"].waitForExistence(timeout: timeout), "The image opens in the editor")
+        screenshot(app.windows["annotate"], "63-annotate-from-paste-special")
+    }
+
     private func openPasteSpecialForImage() {
         launch(open: "panel:image")
         XCTAssertTrue(element("panel.search").waitForExistence(timeout: timeout))

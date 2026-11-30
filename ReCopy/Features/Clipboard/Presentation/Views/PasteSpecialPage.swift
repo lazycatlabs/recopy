@@ -6,11 +6,20 @@ struct PasteSpecialPage: View {
     @Bindable var model: PasteSpecialModel
     let finish: (_ pasting: Bool) -> Void
     let cancel: () -> Void
+    /// Opens the image in the annotation editor; nil for several images.
+    var annotate: (() -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xl) {
-            Label(L(.pasteSpecialTitle), systemImage: ClipAction.pasteSpecial.symbolName)
-                .font(.scaled(.title3, weight: .semibold))
+            HStack {
+                Label(L(.pasteSpecialTitle), systemImage: ClipAction.pasteSpecial.symbolName)
+                    .font(.scaled(.title3, weight: .semibold))
+                Spacer()
+                if let annotate {
+                    Button(L(.actionAnnotate), systemImage: ClipAction.annotate.symbolName, action: annotate)
+                        .accessibilityIdentifier("pasteSpecial.annotate")
+                }
+            }
             imageOptions
                 .disabled(model.options.extractsText)
             Toggle(L(.pasteSpecialExtractText), isOn: $model.options.extractsText)

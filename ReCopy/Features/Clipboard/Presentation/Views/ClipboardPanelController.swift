@@ -365,8 +365,15 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate {
     private func showPasteSpecial(_ special: PasteSpecialModel) {
         clearPasteSpecial()
         model.pasteSpecial = special
+        var openEditor: (() -> Void)?
+        if special.sources.count == 1, let item = special.items.first {
+            openEditor = { [weak self] in
+                guard let self, let session else { return }
+                annotate(item, session: session)
+            }
+        }
         present(PasteSpecialPage(model: special, finish: { [weak self] pasting in self?.finishPasteSpecial(pasting: pasting) },
-                                 cancel: { [weak self] in self?.hide() }))
+                                 cancel: { [weak self] in self?.hide() }, annotate: openEditor))
     }
 
     private func showPasteSpecial(_ special: TextPasteSpecialModel) {
@@ -484,7 +491,7 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate {
 
 extension ClipboardPanelController {
     private func annotate(_ item: ClipItem, session: ClipboardSession) {
-        guard let image = session.blobURL(item.blob).flatMap(ImageCache.image) else { return }
+        guard let image = (session.imageURL(of: item) ?? session.blobURL(item.blob)).flatMap(ImageCache.image) else { return }
         hide(restoringFocus: false)
         MacWindows.show(id: "annotate", title: L(.actionAnnotate), size: Metrics.Annotate.windowSize) {
             AnnotationEditorPage(image: image) { [weak self] png, width, height in
