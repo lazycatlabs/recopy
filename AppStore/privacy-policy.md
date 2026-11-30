@@ -25,9 +25,9 @@ The short version: **ReCopy does not collect any data.** We have no servers, acc
   your local network, directly and without any server of ours:
   - Share with QR Code lets anyone who has the QR code or its link, and can reach your Mac on the network, open the
     entry you picked.
-  - Receive from Phone lets anyone who has the QR code or its link send text, photos and files to your Mac. Text and
-    photos are added to your history and put on the clipboard; other files are saved in Downloads. While recording is
-    paused, nothing is added to your history.
+  - Receive from Phone lets anyone who has the QR code or its link send text, photos and files to your Mac. Everything
+    received is added to your history and put on the clipboard; files other than photos are also saved in Downloads.
+    While recording is paused, nothing is added to your history, but the rest still happens.
   - The content is encrypted with a new key each time, which is part of the link. The page itself is sent without HTTPS,
     so someone able to change it on its way could get that key. Use these features on networks you trust.
   - It stops when you close the window, or after 10 minutes. ReCopy keeps no record of which devices connected.
@@ -77,8 +77,8 @@ atau iklan.
   - Bagikan dengan Kode QR memungkinkan siapa pun yang punya kode QR atau tautannya, dan bisa menjangkau Mac Anda di
     jaringan, membuka entri yang Anda pilih.
   - Terima dari Ponsel memungkinkan siapa pun yang punya kode QR atau tautannya mengirim teks, foto dan file ke Mac
-    Anda. Teks dan foto masuk ke riwayat dan clipboard; file lain disimpan di Downloads. Saat perekaman dijeda, tidak
-    ada yang masuk ke riwayat.
+    Anda. Semua yang diterima masuk ke riwayat dan clipboard; file selain foto juga disimpan di Downloads. Saat
+    perekaman dijeda, tidak ada yang masuk ke riwayat, tetapi sisanya tetap berjalan.
   - Isinya dienkripsi dengan kunci baru setiap kali, yang menjadi bagian dari tautan. Halamannya sendiri dikirim tanpa
     HTTPS, jadi orang yang bisa mengubahnya di perjalanan dapat memperoleh kunci itu. Gunakan di jaringan tepercaya.
   - Berhenti saat Anda menutup jendelanya, atau setelah 10 menit. ReCopy tidak menyimpan catatan perangkat yang terhubung.
