@@ -89,7 +89,7 @@ final class ClipboardSession {
     }
 
     @discardableResult
-    private func record(_ capture: Capture, at date: Date = .now, enrichNow: Bool = true) -> ClipItem? {
+    func record(_ capture: Capture, at date: Date = .now, enrichNow: Bool = true) -> ClipItem? {
         var (item, isNew) = ClipUseCases.record(capture, in: items, device: DeviceInfo.name, now: date)
         if isNew, case let .image(png, _, _) = capture.content {
             guard let path = persist({ try repository.writeBlob(png, name: "\(item.id.uuidString).png") }) else { return nil }
@@ -118,6 +118,9 @@ final class ClipboardSession {
         let image = metadata.image.flatMap { data in persist { try repository.writeBlob(data, name: "\(id.uuidString)-preview") } }
         update(id) { $0.link = LinkMetadata(title: metadata.title, favicon: favicon, image: image) }
     }
+
+    /// Where files from Receive from Phone go; nil for Downloads.
+    var receivedFilesFolder: URL?
 
     /// Adds an image made in ReCopy (an annotated copy) as a new entry, and puts it on the clipboard.
     /// Works while recording is paused: the user asked for this entry.
@@ -321,7 +324,7 @@ final class ClipboardSession {
     }
 
     /// A copy made: counted, with its sound.
-    private func copied() {
+    func copied() {
         copies?.record()
         SoundPlayer.play(settings.copySound)
     }
@@ -338,11 +341,11 @@ final class ClipboardSession {
         return title.count > Metrics.Panel.toastTitleLength ? title.prefix(Metrics.Panel.toastTitleLength) + "…" : title
     }
 
-    private func announce(_ message: String) {
+    func announce(_ message: String) {
         if settings.showToasts { onToast?(message) }
     }
 
-    private func write(_ item: ClipItem, as text: String? = nil) {
+    func write(_ item: ClipItem, as text: String? = nil) {
         if let payload = payload(item, as: text) { pasteboard.write(payload) }
     }
 
@@ -438,7 +441,7 @@ final class ClipboardSession {
 
     /// Runs a vault write, reporting a failure to the user instead of throwing.
     @discardableResult
-    private func persist<T>(_ write: () throws -> T) -> T? {
+    func persist<T>(_ write: () throws -> T) -> T? {
         do {
             return try write()
         } catch {

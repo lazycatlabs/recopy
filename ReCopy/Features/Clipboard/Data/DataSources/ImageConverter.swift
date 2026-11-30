@@ -34,6 +34,23 @@ nonisolated enum ImageConverter {
         return data.map { ConvertedImage(data: $0, width: image.width, height: image.height) }
     }
 
+    /// An image file's data (a phone's HEIC or JPEG photo) as a PNG, upright, the way copied images are kept.
+    /// Nil if it isn't an image.
+    static func png(from data: Data) -> ConvertedImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = properties[kCGImagePropertyPixelWidth] as? Int,
+              let height = properties[kCGImagePropertyPixelHeight] as? Int else { return nil }
+        let decode: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: max(width, height),
+        ]
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, decode as CFDictionary),
+              let png = encode(image, as: .png) else { return nil }
+        return ConvertedImage(data: png, width: image.width, height: image.height)
+    }
+
     private static func encode(_ image: CGImage, as type: UTType, quality: Double? = nil) -> Data? {
         let data = NSMutableData()
         guard let destination = CGImageDestinationCreateWithData(data, type.identifier as CFString, 1, nil) else { return nil }

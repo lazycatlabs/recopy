@@ -25,6 +25,8 @@ extension ShareHTTP {
     .card img{display:block;max-width:100%;margin:0 auto 16px;border-radius:14px}
     textarea{display:block;width:100%;height:50vh;padding:12px;font:inherit;color:inherit;background:var(--fill);
     border:1px solid var(--line);border-radius:14px;resize:vertical}
+    textarea.short{height:26vh}
+    textarea::placeholder{color:var(--fg-2);opacity:1}
     :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     .btn{display:block;width:100%;margin-top:12px;padding:13px 22px;border:0;border-radius:24px;font:inherit;font-weight:600;
     text-align:center;text-decoration:none;overflow-wrap:anywhere;color:#fff;background:var(--grad);
@@ -33,6 +35,9 @@ extension ShareHTTP {
     .btn:active:enabled,a.btn:active{transform:scale(.97)}
     .btn:disabled{opacity:.45;box-shadow:none}
     .ghost{color:var(--fg);background:var(--fill);box-shadow:inset 0 0 0 1px var(--line)}
+    input[type=file]{width:100%;font:inherit;color:var(--fg-2)}
+    ::file-selector-button{font:inherit;font-weight:600;color:var(--fg);background:var(--fill);border:1px solid var(--line);
+    border-radius:99px;padding:8px 16px;margin-right:10px}
     #s{color:var(--fg-2);text-align:center;margin:0;min-height:1.55em}
     </style>
     """

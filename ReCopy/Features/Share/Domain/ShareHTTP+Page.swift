@@ -6,6 +6,12 @@ extension ShareHTTP {
         var meta: [String: Any] = ["title": title, "chunk": Metrics.Share.chunkBytes]
         var strings: [String: String] = [:]
         switch content {
+        case .inbox:
+            meta["kind"] = "inbox"
+            meta["max"] = ["text": Metrics.Share.maxTextBytes, "file": Metrics.Share.maxUploadBytes]
+            strings = ["placeholder": L(.receiveWebPlaceholder), "sendText": L(.receiveWebSendText),
+                       "sendFiles": L(.receiveWebSendFiles), "sending": L(.receiveWebSending),
+                       "sent": L(.receiveWebSent), "failed": L(.receiveWebFailed), "tooLarge": L(.receiveWebTooLarge)]
         case let .text(text, isLink):
             meta["kind"] = "text"
             meta["text"] = text
@@ -47,11 +53,24 @@ extension ShareHTTP {
     const $ = id => document.getElementById(id);
     const add = (parent, tag, props = {}) => parent.appendChild(Object.assign(document.createElement(tag), props));
     const card = () => add($('m'), 'div', {className: 'card'});
+    const random = n => crypto.getRandomValues(new Uint8Array(n));
     let key, meta;
     async function get(path) {
       const r = await fetch(path, {cache: 'no-store'});
       if (!r.ok) throw r.status;
       return open(key, new Uint8Array(await r.arrayBuffer()), path);
+    }
+    async function post(path, data) {
+      const r = await fetch(path, {method: 'POST', body: seal(key, random(12), data, path)});
+      if (!r.ok) throw r.status;
+    }
+    async function upload(kind, name, body, progress) {
+      const id = [...random(16)].map(b => b.toString(16).padStart(2, '0')).join('');
+      await post(`up/${id}/0`, utf8(JSON.stringify({kind, name, size: body.size})));
+      for (let at = 0, n = 1; at < body.size; at += meta.chunk, n++) {
+        progress(at / body.size);
+        await post(`up/${id}/${n}`, new Uint8Array(await body.slice(at, at + meta.chunk).arrayBuffer()));
+      }
     }
     async function download(file, index, progress) {
       const parts = [];
@@ -105,6 +124,43 @@ extension ShareHTTP {
       });
       for (const preview of previews) await preview();
     }
+    function showInbox() {
+      const words = meta.strings, one = card(), two = card();
+      const t = add(one, 'textarea', {className: 'short', placeholder: words.placeholder, id: 't'});
+      const st = add(one, 'button', {className: 'btn', textContent: words.sendText, id: 'st'});
+      const f = add(two, 'input', {type: 'file', multiple: true, id: 'f'});
+      const sf = add(two, 'button', {className: 'btn', textContent: words.sendFiles, id: 'sf'});
+      let sending = false;
+      const update = () => {
+        st.disabled = sending || !t.value.trim();
+        sf.disabled = sending || !f.files.length;
+      };
+      const run = async work => {
+        sending = true;
+        update();
+        $('s').textContent = words.sending;
+        try { await work(); $('s').textContent = words.sent; }
+        catch (e) { $('s').textContent = e === 'large' ? words.tooLarge : words.failed; }
+        sending = false;
+        update();
+      };
+      const progress = part => { $('s').textContent = words.sending + percent(part); };
+      const send = async (kind, name, body) => {
+        if (body.size > meta.max[kind]) throw 'large';
+        await upload(kind, name, body, progress);
+      };
+      t.oninput = f.onchange = window.onpageshow = update;
+      st.onclick = () => run(async () => {
+        const text = t.value;
+        await send('text', '', new Blob([text]));
+        if (t.value === text) t.value = '';
+      });
+      sf.onclick = () => run(async () => {
+        for (const file of [...f.files]) await send('file', file.name, file);
+        f.value = '';
+      });
+      update();
+    }
     (async () => {
       try {
         const text = atob(location.hash.slice(1).replace(/-/g, '+').replace(/_/g, '/'));
@@ -112,7 +168,7 @@ extension ShareHTTP {
         if (key.length !== 32) throw new Error('key');
         meta = JSON.parse(new TextDecoder().decode(await get('meta')));
         document.title = $('h').textContent = meta.title;
-        ({text: showText, files: showFiles})[meta.kind]();
+        ({text: showText, files: showFiles, inbox: showInbox})[meta.kind]();
       } catch (e) { $('s').textContent = $('s').dataset.failed; }
     })();
     """#

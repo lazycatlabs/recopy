@@ -15,7 +15,13 @@ struct SharePage: View {
             case .starting:
                 ProgressView().frame(width: Metrics.Share.qrSize, height: Metrics.Share.qrSize)
             case .ready(let url):
-                ReadySection(url: url, hint: L(.shareHint))
+                ReadySection(url: url, hint: server.receives ? L(.receiveHint) : L(.shareHint))
+                if server.receivedCount > 0 {
+                    Label(L(.receiveCount(server.receivedCount)), systemImage: "checkmark.circle.fill")
+                        .font(.scaled(.callout))
+                        .foregroundStyle(.green)
+                        .accessibilityIdentifier("share.received")
+                }
             case .failed:
                 ContentUnavailableView(L(.shareFailed), systemImage: "wifi.exclamationmark",
                                        description: Text(.shareFailedDetail))

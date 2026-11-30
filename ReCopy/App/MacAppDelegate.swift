@@ -61,6 +61,17 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// Shows the QR code a phone scans to send text, photos or files to ReCopy, until the window closes.
+    func receiveFromPhone() {
+        guard let session = container.session else { return }
+        let server = LocalShareServer(content: .inbox, title: L(.receiveTitle))
+        server.onReceive = { await session.receive($0) }
+        MacWindows.show(id: SharePage.windowID, title: L(.receiveTitle), size: Metrics.Share.windowSize,
+                        onClose: server.stop) {
+            SharePage(server: server)
+        }
+    }
+
     func showWelcome() {
         MacWindows.show(id: "welcome", title: L(.appName), size: Metrics.Settings.welcomeSize) {
             VaultPickerPage { MacWindows.close(id: "welcome") }.environment(container)
@@ -77,6 +88,7 @@ struct MacMenu: View {
         if let session = delegate.container.session {
             Toggle(L(.menuPause), isOn: Binding(get: { session.isPaused }, set: { session.isPaused = $0 }))
         }
+        Button(L(.menuReceiveFromPhone)) { delegate.receiveFromPhone() }
         Divider()
         Button(L(.supportFeedback)) { SupportLinks.feedback().map { _ = NSWorkspace.shared.open($0) } }
         Button(L(.supportBugReport)) { SupportLinks.bugReport().map { _ = NSWorkspace.shared.open($0) } }
