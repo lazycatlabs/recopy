@@ -400,6 +400,28 @@ final class ReCopyE2ETests: XCTestCase {
                       "The row shows the matching note")
     }
 
+    func test16bFilterShowsOnlyEntriesWithANote() {
+        launch(open: "panel")
+        XCTAssertTrue(element("panel.search").waitForExistence(timeout: timeout))
+        let rows = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'row'"))
+        let hsl = row(containing: "hsl(211")
+        XCTAssertTrue(hsl.waitForExistence(timeout: timeout))
+        hsl.click()
+        let note = element("panel.note")
+        XCTAssertTrue(note.waitForExistence(timeout: timeout))
+        note.click()
+        note.typeText("brand blue")
+        panel.typeKey(.escape, modifierFlags: [])
+
+        element("panel.filter").click()
+        screenshot(panel, "64-type-filter-with-a-note-option")
+        app.menuItems["With a Note"].click()
+        XCTAssertTrue(waitUntil { rows.count == 1 }, "Only the noted entry: \(rows.count)")
+        XCTAssertTrue(text(of: element("panel.filter")).contains("With a Note"))
+        XCTAssertTrue(row(containing: "hsl(211").exists, "The noted entry is shown")
+        screenshot(panel, "65-filtered-to-entries-with-a-note")
+    }
+
     // MARK: Welcome
 
     func test17OnboardingShowsOnceBeforeVaultPicker() {

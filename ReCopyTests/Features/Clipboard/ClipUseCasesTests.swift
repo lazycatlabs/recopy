@@ -62,6 +62,16 @@ struct ClipUseCasesTests {
         #expect(TypeFilter.all.prefix(2) == [.kind(.text), .code], "Code comes right after Text")
     }
 
+    @Test func filtersEntriesWithANote() {
+        var noted = ClipItem(kind: .image, hash: "1", firstCopied: now, lastCopied: now)
+        noted.note = "invoice"
+        var blank = ClipItem(kind: .text, text: "a", hash: "2", firstCopied: now, lastCopied: now)
+        blank.note = "  "
+        let plain = ClipItem(kind: .text, text: "b", hash: "3", firstCopied: now, lastCopied: now)
+        #expect(ClipUseCases.filter([noted, blank, plain], type: .noted, query: "").map(\.hash) == ["1"])
+        #expect(TypeFilter.all.last == .noted, "With a Note comes last")
+    }
+
     @Test func filtersByGroup() {
         let work = UUID()
         var inWork = ClipItem(kind: .text, text: "a", hash: "a", firstCopied: now, lastCopied: now)
