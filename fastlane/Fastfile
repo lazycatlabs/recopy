@@ -7,6 +7,10 @@
 # The App Store Connect API key comes from fastlane/.env (see .env.example).
 default_platform(:mac)
 
+# Without a UTF-8 locale (LANG unset), Ruby reads the project's plists as US-ASCII and the build fails with
+# "invalid byte sequence in US-ASCII".
+Encoding.default_external = Encoding::UTF_8
+
 # Absolute paths, taken while the Fastfile loads: lanes run from the repository root, where __dir__ is just ".".
 FASTLANE_DIR = File.expand_path(__dir__)
 ROOT = File.dirname(FASTLANE_DIR)
