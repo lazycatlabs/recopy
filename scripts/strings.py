@@ -44,6 +44,7 @@ S = {
     "kindImage": ("Image", "Gambar"),
     "kindFile": ("File", "File"),
     "filterAllTypes": ("All Types", "Semua Tipe"),
+    "filterWithNote": ("With a Note", "Dengan Catatan"),
     "dateFilterTitle": ("Created", "Dibuat"),
     "dateFilterAnyTime": ("Any Day", "Hari Apa Saja"),
     "dateFilterLast7Days": ("Last 7 Days", "7 Hari Terakhir"),

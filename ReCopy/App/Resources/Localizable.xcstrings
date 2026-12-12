@@ -1443,6 +1443,23 @@
         }
       }
     },
+    "filterWithNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With a Note"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dengan Catatan"
+          }
+        }
+      }
+    },
     "groupAdd": {
       "extractionState": "manual",
       "localizations": {
