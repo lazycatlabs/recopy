@@ -3,6 +3,13 @@
 What changed in each version of ReCopy (called Copaste before). The newest version is first. Each version's section is also the text for
 its GitHub release (tag `vX.Y.Z`).
 
+## 0.17.0 — 2026-12-12
+
+### New
+
+- **Show only entries with a note.** The type filter in the clipboard window has a new choice, With a Note. It shows
+  the entries you've written a note on, whatever their type.
+
 ## 0.16.0 — 2026-11-30
 
 ### New
