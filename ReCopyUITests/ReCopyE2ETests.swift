@@ -1235,3 +1235,91 @@ extension ReCopyE2ETests {
         return (data, String(bytes: data, encoding: .utf8) ?? "", http?.value(forHTTPHeaderField: "Content-Type"), http?.statusCode ?? 0)
     }
 }
+
+// Extract Text, feedback for groups, and hiding what an entry holds.
+extension ReCopyE2ETests {
+    func test24ExtractTextFromAnImageInOneStep() {
+        launch(open: "panel:image")
+        XCTAssertTrue(element("panel.search").waitForExistence(timeout: timeout))
+        clipboard.clearContents()
+        panel.typeKey("k", modifierFlags: .command)
+        let extract = element("panel.actionsMenu").buttons["Extract Text"]
+        XCTAssertTrue(extract.waitForExistence(timeout: timeout))
+        screenshot(panel, "66-extract-text-in-actions")
+        extract.click()
+        // macOS prepares the accurate text model the first time, which takes up to a minute.
+        let read = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            self.clipboard.string(forType: .string)?.contains("Revenue") == true
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [read], timeout: 120), .completed, "The image's text is on the clipboard")
+        XCTAssertTrue(element("panel.toast").waitForExistence(timeout: timeout), "A toast confirms it")
+        XCTAssertTrue(row(containing: "Revenue").waitForExistence(timeout: timeout), "The text is its own entry")
+        screenshot(panel, "67-extracted-text-entry")
+    }
+
+    func test25GroupsSayWhenTheyAreAdded() {
+        launch(open: "panel")
+        XCTAssertTrue(element("panel.search").waitForExistence(timeout: timeout))
+        panel.typeKey("k", modifierFlags: .command)
+        XCTAssertTrue(element("panel.actionsGroup").waitForExistence(timeout: timeout))
+        element("panel.actionsGroup").click()
+        app.menuItems["Design"].click()
+        let toast = element("panel.toast")
+        XCTAssertTrue(toast.waitForExistence(timeout: timeout), "A toast says the entry was added")
+        screenshot(panel, "68-toast-added-to-group")
+        send("hide")
+
+        send("settings")
+        let settings = app.windows["settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: timeout))
+        openSettingsPage("groups", in: settings)
+        settings.buttons["settings.addGroup"].click()
+        let names = settings.textFields.matching(identifier: "settings.groupName")
+        XCTAssertTrue(waitUntil { names.count == 3 })
+        let added = names.element(boundBy: 2)
+        RunLoop.current.run(until: .now.addingTimeInterval(0.5))
+        screenshot(settings, "69-new-group-name-selected")
+        // Typed without a click: the new group's name is already selected.
+        app.typeText("Work")
+        XCTAssertTrue(waitUntil { added.value as? String == "Work" }, "Typing names the new group")
+        XCTAssertTrue(settings.staticTexts["Another group has this name"].waitForExistence(timeout: timeout))
+        screenshot(settings, "70-group-name-taken")
+    }
+
+    func test26HidingAnEntryMasksIt() {
+        launch(open: "panel")
+        let entry = row(containing: "admin@lazycatlabs.com")
+        XCTAssertTrue(entry.waitForExistence(timeout: timeout))
+        entry.click()
+        let address = {
+            self.panel.descendants(matching: .any)
+                .matching(NSPredicate(format: "label CONTAINS 'admin@' OR value CONTAINS 'admin@'")).count
+        }
+        XCTAssertTrue(waitUntil { address() > 1 }, "The list and the details show the address")
+        panel.typeKey("k", modifierFlags: .command)
+        let hide = element("panel.actionsMenu").buttons["Hide Content"]
+        XCTAssertTrue(hide.waitForExistence(timeout: timeout))
+        screenshot(panel, "71-hide-content-in-actions")
+        hide.click()
+
+        XCTAssertTrue(element("panel.reveal").waitForExistence(timeout: timeout), "The preview is masked")
+        XCTAssertTrue(waitUntil { !entry.exists && address() == 0 }, "Nothing in the window shows the address")
+        screenshot(panel, "72-content-hidden")
+
+        element("panel.reveal").click()
+        XCTAssertTrue(waitUntil { !self.element("panel.reveal").exists }, "The mask is gone")
+        screenshot(panel, "73-content-shown-for-now")
+        XCTAssertTrue(waitUntil { address() > 0 }, "Shown for now")
+        XCTAssertFalse(entry.exists, "The list still masks it")
+
+        // Selecting another entry masks it again.
+        row(containing: "#FF8C3C").click()
+        row(containing: "Email ••••").click()
+        XCTAssertTrue(element("panel.reveal").waitForExistence(timeout: timeout), "Masked again")
+
+        // It still copies.
+        clipboard.clearContents()
+        panel.typeKey(.return, modifierFlags: .command)
+        XCTAssertTrue(waitUntil { self.clipboard.string(forType: .string) == "admin@lazycatlabs.com" }, "The content is copied")
+    }
+}

@@ -3,12 +3,6 @@ import Carbon.HIToolbox
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// A panel that takes the keyboard without bringing ReCopy to the front, so the app the user was in
-/// stays active and can receive the paste (like Spotlight).
-private final class FloatingPanel: NSPanel {
-    override var canBecomeKey: Bool { true }
-}
-
 /// Shows and hides the clipboard window, handles its keyboard shortcuts and performs the entry actions.
 final class ClipboardPanelController: NSObject, NSWindowDelegate {
     private let container: AppContainer
@@ -284,6 +278,8 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate {
         case .saveToFile: save(item, session: session)
         case .shareQR: share(item, session: session)
         case .pin: session.togglePin(item)
+        case .hide: session.toggleHidden(item)
+        case .extractText: extractText(item, session: session)
         case .delete:
             model.moveSelection(by: 1, in: session)
             if model.selectedID == item.id { model.moveSelection(by: -1, in: session) }
@@ -491,12 +487,23 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate {
 // MARK: Annotating, saving and sharing
 
 extension ClipboardPanelController {
+    /// Copies the text in the image and selects its new entry. The window stays open, so what was read can be checked.
+    private func extractText(_ item: ClipItem, session: ClipboardSession) {
+        model.showsActions = false
+        model.showToast(L(.pasteSpecialRecognizing))
+        Task {
+            guard let entry = await session.extractText(from: item),
+                  model.visibleItems(of: session).contains(where: { $0.id == entry.id }) else { return }
+            model.selectedID = entry.id
+        }
+    }
+
     private func annotate(_ item: ClipItem, session: ClipboardSession) {
         guard let image = (session.imageURL(of: item) ?? session.blobURL(item.blob)).flatMap(ImageCache.image) else { return }
         hide(restoringFocus: false)
         MacWindows.show(id: "annotate", title: L(.actionAnnotate), size: Metrics.Annotate.windowSize) {
             AnnotationEditorPage(image: image) { [weak self] png, width, height in
-                let saved = session.addImage(png, width: width, height: height)
+                let saved = session.addImage(png, width: width, height: height, hidden: item.isHidden)
                 MacWindows.close(id: "annotate")
                 // Show the result, so it's clear the annotated copy was saved and is on the clipboard. A moment later:
                 // closing the editor makes ReCopy a menu bar app again, which would take the keyboard from (and so
@@ -505,7 +512,7 @@ extension ClipboardPanelController {
                     self?.show(selecting: saved?.id, toast: L(.toastAnnotated))
                 }
             } onCopy: { png, width, height in
-                session.copyImage(png, width: width, height: height)
+                session.copyImage(png, width: width, height: height, hidden: item.isHidden)
                 MacWindows.close(id: "annotate")
             } onCancel: {
                 MacWindows.close(id: "annotate")

@@ -12,10 +12,12 @@ nonisolated enum ClipUseCases {
             existing.lastCopied = now
             existing.sourceName = capture.sourceName ?? existing.sourceName
             existing.sourceBundleID = capture.sourceBundleID ?? existing.sourceBundleID
+            if capture.hidden { existing.hidden = true }
             return (existing, false)
         }
         var item = ClipItem(kind: .text, hash: hash, sourceName: capture.sourceName, sourceBundleID: capture.sourceBundleID,
                             device: device, firstCopied: now, lastCopied: now)
+        if capture.hidden { item.hidden = true }
         switch capture.content {
         case let .text(text):
             item.kind = ClipClassifier.kind(of: text)

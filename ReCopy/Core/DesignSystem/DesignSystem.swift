@@ -78,6 +78,7 @@ enum Metrics {
     }
 
     enum Settings {
+        static let newFieldFocusDelay: Duration = .milliseconds(100)
         static let windowSize = CGSize(width: 860, height: 640)
         static let sidebarWidth: CGFloat = 210
         static let pageMaxWidth: CGFloat = 760

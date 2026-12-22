@@ -285,6 +285,40 @@
         }
       }
     },
+    "actionExtractText": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extract Text"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekstrak Teks"
+          }
+        }
+      }
+    },
+    "actionHide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide Content"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sembunyikan Isi"
+          }
+        }
+      }
+    },
     "actionOK": {
       "extractionState": "manual",
       "localizations": {
@@ -514,6 +548,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Urungkan"
+          }
+        }
+      }
+    },
+    "actionUnhide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop Hiding Content"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berhenti Menyembunyikan Isi"
           }
         }
       }
@@ -1557,6 +1608,23 @@
         }
       }
     },
+    "groupNameTaken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another group has this name"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grup lain memakai nama ini"
+          }
+        }
+      }
+    },
     "groupNewName": {
       "extractionState": "manual",
       "localizations": {
@@ -1604,6 +1672,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Belum ada grup"
+          }
+        }
+      }
+    },
+    "hiddenMessage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It still copies and pastes. Search finds it by its note."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tetap bisa disalin dan ditempel. Pencarian menemukannya lewat catatan."
+          }
+        }
+      }
+    },
+    "hiddenReveal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show for Now"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tampilkan Sementara"
+          }
+        }
+      }
+    },
+    "hiddenTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Content Hidden"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isi Disembunyikan"
           }
         }
       }
@@ -5758,6 +5877,23 @@
         }
       }
     },
+    "toastAddedToGroup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added to “%@”"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ditambahkan ke “%@”"
+          }
+        }
+      }
+    },
     "toastAnnotated": {
       "extractionState": "manual",
       "localizations": {
@@ -5897,6 +6033,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diterima dari ponsel"
+          }
+        }
+      }
+    },
+    "toastRemovedFromGroup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removed from “%@”"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dikeluarkan dari “%@”"
           }
         }
       }

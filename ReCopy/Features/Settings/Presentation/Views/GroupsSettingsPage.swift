@@ -3,9 +3,13 @@ import SwiftUI
 struct GroupsSettingsPage: View {
     @Bindable var session: ClipboardSession
 
+    @FocusState private var editedGroup: UUID?
+    /// The group just added: its name is ready to be typed, which also shows where it went.
+    @State private var addedGroup: UUID?
+
     var body: some View {
         SettingsGroup(L(.settingsGroups), footer: L(.settingsGroupsFooter)) {
-            Button(L(.groupAdd), systemImage: "plus") { session.addGroup() }
+            Button(L(.groupAdd), systemImage: "plus") { addedGroup = session.addGroup().id }
                 .buttonStyle(.borderless)
                 .accessibilityIdentifier("settings.addGroup")
         } content: {
@@ -14,10 +18,18 @@ struct GroupsSettingsPage: View {
             }
             ForEach($session.settings.groups) { $group in
                 let count = session.items.count { $0.groupID == group.id }
-                SettingsRow(L(.groupEntries(count)), symbol: "folder") {
+                SettingsRow(L(.groupEntries(count)), symbol: "folder",
+                            subtitle: session.hasDuplicateName(group) ? L(.groupNameTaken) : nil) {
                     TextField(L(.groupNewName), text: $group.name)
                         .textFieldStyle(.roundedBorder)
                         .frame(width: Metrics.Settings.groupNameWidth)
+                        .focused($editedGroup, equals: group.id)
+                        .task {
+                            guard group.id == addedGroup else { return }
+                            // Until the new field is in the window, the first field would take the keyboard instead.
+                            try? await Task.sleep(for: Metrics.Settings.newFieldFocusDelay)
+                            editedGroup = group.id
+                        }
                         .accessibilityIdentifier("settings.groupName")
                     Button(L(.actionDelete), systemImage: "trash") { session.deleteGroup(group) }
                         .labelStyle(.iconOnly)

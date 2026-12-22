@@ -12,7 +12,9 @@ struct ClipIcon: View {
 
     var body: some View {
         Group {
-            if let videoFrame {
+            if item.isHidden {
+                Image(systemName: "eye.slash").resizable().scaledToFit().padding(size / 6).foregroundStyle(.secondary)
+            } else if let videoFrame {
                 Image(nsImage: videoFrame).resizable().scaledToFill()
             } else if let image = thumbnail {
                 Image(nsImage: image).resizable().scaledToFill()
@@ -26,7 +28,7 @@ struct ClipIcon: View {
         }
         .frame(width: size, height: size)
         // On the square, not the frame: a filled frame is wider than the icon and its corner would be cut off.
-        .overlay(alignment: .bottomTrailing) { if videoFrame != nil { playBadge } }
+        .overlay(alignment: .bottomTrailing) { if videoFrame != nil, !item.isHidden { playBadge } }
         .clipShape(.rect(cornerRadius: Radius.xs))
         .accessibilityLabel(item.kind.title)
         .task(id: videoPath) {
@@ -35,7 +37,7 @@ struct ClipIcon: View {
         }
     }
 
-    private var videoPath: String? { item.mediaKind == .video ? item.files?.first?.path : nil }
+    private var videoPath: String? { !item.isHidden && item.mediaKind == .video ? item.files?.first?.path : nil }
 
     private var playBadge: some View {
         Image(systemName: "play.fill")

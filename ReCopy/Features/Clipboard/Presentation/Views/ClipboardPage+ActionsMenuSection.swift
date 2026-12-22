@@ -43,8 +43,11 @@ extension ClipboardPage {
 
         private func actionButton(_ action: ClipAction, for item: ClipItem) -> some View {
             Button {
-                model.showsActions = false
-                perform(action, item)
+                // Once the click is over: a button removed during its own click makes SwiftUI drop the next one.
+                DispatchQueue.main.async {
+                    model.showsActions = false
+                    perform(action, item)
+                }
             } label: {
                 HStack {
                     Label(action.title(for: item), systemImage: action.symbolName).font(.scaled(.body))
@@ -67,7 +70,9 @@ extension ClipboardPage {
         let manageGroups: () -> Void
 
         var body: some View {
-            Picker(L(.groupMoveTo), selection: Binding { item.groupID } set: { session.setGroup($0, for: item) }) {
+            Picker(L(.groupMoveTo), selection: Binding { item.groupID } set: { id in
+                session.moveToGroup(session.settings.groups.first { $0.id == id }, item)
+            }) {
                 Text(.groupNone).tag(UUID?.none)
                 ForEach(session.settings.groups) { Text($0.name).tag(UUID?.some($0.id)) }
             }

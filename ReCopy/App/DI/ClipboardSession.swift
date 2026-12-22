@@ -125,8 +125,9 @@ final class ClipboardSession {
     /// Adds an image made in ReCopy (an annotated copy) as a new entry, and puts it on the clipboard.
     /// Works while recording is paused: the user asked for this entry.
     @discardableResult
-    func addImage(_ png: Data, width: Int, height: Int) -> ClipItem? {
-        guard let item = record(Capture(content: .image(png: png, width: width, height: height), sourceName: "ReCopy")) else { return nil }
+    func addImage(_ png: Data, width: Int, height: Int, hidden: Bool = false) -> ClipItem? {
+        let capture = Capture(content: .image(png: png, width: width, height: height), sourceName: "ReCopy", hidden: hidden)
+        guard let item = record(capture) else { return nil }
         write(item)
         copied()
         return item
@@ -134,8 +135,8 @@ final class ClipboardSession {
 
     /// Adds an image made in ReCopy (an annotated copy) as a new entry, puts it on the clipboard and confirms with a toast.
     /// If the vault can't keep it (already reported), it's still copied, so the annotation isn't lost.
-    func copyImage(_ png: Data, width: Int, height: Int) {
-        if addImage(png, width: width, height: height) == nil {
+    func copyImage(_ png: Data, width: Int, height: Int, hidden: Bool = false) {
+        if addImage(png, width: width, height: height, hidden: hidden) == nil {
             pasteboard.write(.png(png))
             copied()
         }
@@ -296,16 +297,20 @@ final class ClipboardSession {
 
     /// Puts text rewritten by Paste Special on the clipboard, in a monospaced font if asked, and adds it to the history
     /// as its own entry: it's what was copied, so it's what the list should offer next. `pasting` also counts a paste.
-    func writeFormatted(_ text: String, monospaced: Bool, for items: [ClipItem], pasting: Bool) {
+    /// - Returns: the text's entry; nil if the vault can't keep it (already reported).
+    @discardableResult
+    func writeFormatted(_ text: String, monospaced: Bool, for items: [ClipItem], pasting: Bool) -> ClipItem? {
         pasteboard.write(monospaced ? .monospaced(text) : .text(text))
         let source = items.first
-        let capture = Capture(content: .text(text), sourceName: source?.sourceName, sourceBundleID: source?.sourceBundleID)
-        guard var entry = record(capture) else { return }
+        let capture = Capture(content: .text(text), sourceName: source?.sourceName, sourceBundleID: source?.sourceBundleID,
+                              hidden: items.contains(where: \.isHidden))
+        guard var entry = record(capture) else { return nil }
         if pasting {
             entry = ClipUseCases.markPasted(entry, countsCopy: false)
             save(entry)
         }
         announceUse(of: [entry], pasting: pasting)
+        return entry
     }
 
     /// Counts a paste or a copy of each entry, with its sound and toast.
@@ -390,6 +395,31 @@ final class ClipboardSession {
     func deleteGroup(_ group: ClipGroup) {
         for item in items where item.groupID == group.id { setGroup(nil, for: item) }
         settings.groups.removeAll { $0.id == group.id }
+    }
+
+    /// Moves the entry like `setGroup`, and says so: the list may be filtered or the row's label out of sight.
+    func moveToGroup(_ group: ClipGroup?, _ item: ClipItem) {
+        let previous = self.group(of: item)
+        guard group?.id != previous?.id else { return }
+        setGroup(group?.id, for: item)
+        if let group {
+            announce(L(.toastAddedToGroup(group.name)))
+        } else if let previous {
+            announce(L(.toastRemovedFromGroup(previous.name)))
+        }
+    }
+
+    /// Whether another group already has this group's name, ignoring case and spaces around it.
+    func hasDuplicateName(_ group: ClipGroup) -> Bool {
+        let name = group.name.trimmingCharacters(in: .whitespaces)
+        return settings.groups.contains {
+            $0.id != group.id && $0.name.trimmingCharacters(in: .whitespaces).localizedCaseInsensitiveCompare(name) == .orderedSame
+        }
+    }
+
+    /// Masks what the entry holds in ReCopy's windows and toasts, or shows it again. It still pastes as before.
+    func toggleHidden(_ item: ClipItem) {
+        update(item.id) { $0.hidden = $0.isHidden ? nil : true }
     }
 
     func togglePin(_ item: ClipItem) {

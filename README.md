@@ -28,13 +28,14 @@ Your history lives in a folder you choose, so iCloud Drive, Google Drive or OneD
 | --- | --- |
 | 🔎 **Knows what you copied** | Text, links, e-mail addresses, colours (`#HEX`, `rgb()`, `hsl()`), images and files, each with its own icon. Filter by type or by the day it was first copied. |
 | 🌐 **Link previews** | Links show their site's favicon, page title and preview image. |
-| 🖼️ **Text in images** | Text in copied screenshots is recognised on your Mac, so you can search for it. |
+| 🖼️ **Text in images** | Text in copied screenshots is recognised on your Mac, so you can search for it. **Extract Text** copies it as its own entry. |
 | 📌 **Pin** | Pinned entries stay at the top and are never cleaned up. |
 | 🗓️ **Sections by time** | Pinned, Today, Yesterday, This Week, This Month, then by month. |
 | ℹ️ **Details** | Source app, type, characters and words, image size, how many times it was copied and pasted, and when first and last. |
 | ✍️ **Annotate images** | Pen, highlighter, rectangle and arrow, saved as a new entry and put on the clipboard. |
 | ⚡ **Actions per type** | Paste, copy, open a link, write an e-mail, copy a colour as HEX, RGB or HSL, save an image or text to a file, show a file in Finder. |
 | 🔒 **Private by default** | Passwords marked as secret by any app are never recorded, and you can ignore whole apps (Passwords and Keychain Access are ignored from the start). |
+| 🙈 **Hide sensitive content** | **Hide Content** masks an entry in the list, the preview and toasts. It still pastes, and its note finds it. |
 | 🎛️ **Yours to tune** | Change the shortcut, keep history from a day to forever, text size, copy and paste sounds, toasts, open at login. |
 | 📥 **Import from Raycast** | Brings in the images and rich-text copies Raycast keeps. |
 

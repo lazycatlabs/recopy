@@ -73,10 +73,15 @@ nonisolated struct ClipItem: Codable, Identifiable, Hashable, Sendable {
     var groupID: UUID?
     /// The user's own note about the entry.
     var note: String?
+    /// The user hid what the entry holds (a password, a card number): ReCopy's windows and toasts mask it.
+    var hidden: Bool?
+
+    var isHidden: Bool { hidden == true }
 
     /// One line for the list.
     var title: String {
-        switch kind {
+        if isHidden { return "\(kind.title) ••••••••" }
+        return switch kind {
         case .image:
             L(.imageTitle(pixelWidth ?? 0, pixelHeight ?? 0))
         case .file:
@@ -124,9 +129,11 @@ nonisolated struct ClipItem: Codable, Identifiable, Hashable, Sendable {
 
     var color: ColorValue? { kind == .color ? text.flatMap(ColorValue.init(parsing:)) : nil }
 
-    /// Everything a search should look at.
+    /// Everything a search should look at. A hidden entry is found by its note and source only: matching its content
+    /// would give it away.
     var searchableText: String {
-        [text, note, link?.title, recognizedText, sourceName, files?.map(\.name).joined(separator: " ")]
+        if isHidden { return [note, sourceName].compactMap { $0 }.joined(separator: " ") }
+        return [text, note, link?.title, recognizedText, sourceName, files?.map(\.name).joined(separator: " ")]
             .compactMap { $0 }.joined(separator: " ")
     }
 }
@@ -142,4 +149,6 @@ nonisolated struct Capture: Sendable, Equatable {
     var content: CapturedContent
     var sourceName: String?
     var sourceBundleID: String?
+    /// Made from a hidden entry, so its own entry is hidden too.
+    var hidden = false
 }
