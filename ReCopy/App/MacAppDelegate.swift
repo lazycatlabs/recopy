@@ -33,6 +33,9 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         pasteWatcher = PasteSimulator.watchPastes { [weak self] in self?.container.session?.userPasted() ?? UsageStats.pastes.record() }
         HotKeyStore.shared.onChange = { [weak self] in self?.registerHotKeys() }
         if container.session == nil { showWelcome() }
+        if ProcessInfo.processInfo.arguments.contains(AppUpdater.updatedArgument) {
+            ToastPresenter.shared.show(L(.updateDone(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")))
+        }
     }
 
     private func registerHotKeys() {

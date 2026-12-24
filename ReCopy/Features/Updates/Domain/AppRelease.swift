@@ -7,6 +7,8 @@ nonisolated struct AppRelease: Equatable, Identifiable, Sendable {
     var notes: String
     var date: Date?
     var url: URL
+    /// The zipped app, which ReCopy can install itself.
+    var archive: URL?
 
     var id: String { version }
 }
