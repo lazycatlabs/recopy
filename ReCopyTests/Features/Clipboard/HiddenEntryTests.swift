@@ -65,6 +65,36 @@ struct HiddenEntryTests {
         #expect(session.writeFormatted("SECRET", monospaced: false, for: [before], pasting: false)?.isHidden == true)
     }
 
+    /// Hidden and then deleted while the text is still being read.
+    @Test func deletingAHiddenSourceKeepsWhatIsMadeFromItHidden() throws {
+        let (session, _, root) = makeSession()
+        defer { try? FileManager.default.removeItem(at: root) }
+        session.handle(Capture(content: .text("secret")))
+        session.handle(Capture(content: .text("plain")))
+        let secret = try #require(session.items.first { $0.text == "secret" })
+        let plain = try #require(session.items.first { $0.text == "plain" })
+        session.toggleHidden(secret)
+        session.delete(secret)
+        session.delete(plain)
+        #expect(session.writeFormatted("SECRET", monospaced: false, for: [secret], pasting: false)?.isHidden == true)
+        #expect(session.writeFormatted("PLAIN", monospaced: false, for: [plain], pasting: false)?.isHidden == false)
+    }
+
+    @Test func revealingAnEntryClearsTheFiltersHidingIt() throws {
+        let (session, _, root) = makeSession()
+        defer { try? FileManager.default.removeItem(at: root) }
+        session.handle(Capture(content: .text("a")))
+        let id = try #require(session.items.first?.id)
+        let model = ClipboardViewModel()
+        model.query = "a"
+        model.reveal(id, in: session)
+        #expect(model.query == "a", "Already in the list")
+        model.group = session.addGroup(named: "Work").id
+        model.reveal(id, in: session)
+        #expect(model.group == nil && model.query.isEmpty)
+        #expect(model.selected(in: session)?.id == id)
+    }
+
     /// Hide Content takes away a toast that may still show what the entry holds, in the window and over the screen.
     @Test func hidingAnEntryTakesAwayToasts() throws {
         let (_, board, root) = makeSession()
@@ -96,6 +126,7 @@ struct HiddenEntryTests {
         #expect(board.string(forType: .string) == "text")
         session.moveToGroup(ClipGroup(name: "Work"), FailingClipRepository.item)
         #expect(session.items.first?.groupID == nil)
+        #expect(!session.confirmAdded(session.addGroup(named: "Work")))
         #expect(toasts.isEmpty)
 
         // The annotation isn't lost: it's still copied.
@@ -128,6 +159,9 @@ struct HiddenEntryTests {
         session.moveToGroup(work, try #require(session.items.first))
         session.moveToGroup(nil, try #require(session.items.first))
         #expect(toasts == [L(.toastAddedToGroup("Work")), L(.toastRemovedFromGroup("Work"))])
+
+        #expect(session.confirmAdded(work))
+        #expect(toasts.last == L(.toastGroupAdded("Work")))
 
         #expect(!session.hasDuplicateName(work))
         session.settings.groups.append(ClipGroup(name: " work "))

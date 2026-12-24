@@ -65,9 +65,11 @@ struct GroupsSettingsPage: View {
     /// ↩: the name is done. Names are saved as they're typed, so this ends the typing and says the group was added.
     private func confirm(_ group: ClipGroup) {
         guard !group.name.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        if group.id == addedGroup {
+            // Not saved: still being added, so ↩ tries again.
+            guard session.confirmAdded(group) else { return }
+            addedGroup = nil
+        }
         editedGroup = nil
-        guard group.id == addedGroup else { return }
-        addedGroup = nil
-        session.announce(L(.toastGroupAdded(group.name)))
     }
 }

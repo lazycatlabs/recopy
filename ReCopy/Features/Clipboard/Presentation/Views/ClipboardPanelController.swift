@@ -49,7 +49,7 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate {
             }
         }
         model.reset()
-        model.selectedID = id
+        if let id { model.reveal(id, in: session) }
         if let toast { model.showToast(toast) }
         Task { await session.reload() }
         let panel = panel ?? makePanel()
@@ -492,9 +492,7 @@ extension ClipboardPanelController {
         model.showsActions = false
         model.showToast(L(.pasteSpecialRecognizing))
         Task {
-            guard let entry = await session.extractText(from: item),
-                  model.visibleItems(of: session).contains(where: { $0.id == entry.id }) else { return }
-            model.selectedID = entry.id
+            if let entry = await session.extractText(from: item) { model.reveal(entry.id, in: session) }
         }
     }
 

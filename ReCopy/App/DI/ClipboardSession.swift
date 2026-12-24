@@ -10,8 +10,12 @@ final class ClipboardSession {
     let root: URL
     private(set) var items: [ClipItem] = []
     var settings: AppSettings {
-        didSet { if settings != oldValue { persist { try repository.saveSettings(settings) } } }
+        didSet { if settings != oldValue { saveSettings() } }
     }
+    /// Whether the vault holds the current settings; false after a failed save.
+    @ObservationIgnored private var settingsSaved = true
+    /// Entries that were hidden when they left the history: what's still being made from them stays hidden.
+    @ObservationIgnored private var hiddenWhenRemoved: Set<UUID> = []
     /// macOS: stop recording for a while, e.g. while handling secrets.
     var isPaused = false
     /// Shown as an alert. A failed save must never be silent.
@@ -49,7 +53,10 @@ final class ClipboardSession {
         let repository = repository
         let loaded = await Task.detached { repository.loadAll() }.value
         // Assigning redraws every row, so only when something changed.
-        if Set(loaded) != Set(items) { items = loaded }
+        if Set(loaded) != Set(items) {
+            hiddenWhenRemoved.formUnion(items.filter(\.isHidden).map(\.id))
+            items = loaded
+        }
         pruneExpired()
     }
 
@@ -391,6 +398,14 @@ final class ClipboardSession {
         return group
     }
 
+    /// Says the group was added, once the vault holds it: a save that failed is tried again first.
+    /// - Returns: whether the vault holds it; a failure is already reported.
+    func confirmAdded(_ group: ClipGroup) -> Bool {
+        guard settingsSaved || saveSettings() else { return false }
+        announce(L(.toastGroupAdded(group.name)))
+        return true
+    }
+
     /// Deletes the group; its entries stay in the history, outside any group.
     func deleteGroup(_ group: ClipGroup) {
         for item in items where item.groupID == group.id { setGroup(nil, for: item) }
@@ -416,10 +431,11 @@ final class ClipboardSession {
         }
     }
 
-    /// Whether the entry is hidden now: `item` may be a copy from before the user hid it (text still being read, an
-    /// open annotation editor).
+    /// Whether the entry is hidden now, or was when it was deleted: `item` may be a copy from before the user hid it
+    /// (text still being read, an open annotation editor).
     func isHidden(_ item: ClipItem) -> Bool {
-        (items.first { $0.id == item.id } ?? item).isHidden
+        if let current = items.first(where: { $0.id == item.id }) { return current.isHidden }
+        return item.isHidden || hiddenWhenRemoved.contains(item.id)
     }
 
     /// Masks what the entry holds in ReCopy's windows and toasts, or shows it again. It still pastes as before.
@@ -433,6 +449,7 @@ final class ClipboardSession {
 
     func delete(_ item: ClipItem) {
         guard persist({ try repository.delete(item) }) != nil else { return }
+        if isHidden(item) { hiddenWhenRemoved.insert(item.id) }
         items.removeAll { $0.id == item.id }
     }
 
@@ -464,6 +481,12 @@ final class ClipboardSession {
         guard var item = items.first(where: { $0.id == id }) else { return false }
         change(&item)
         return save(item)
+    }
+
+    @discardableResult
+    private func saveSettings() -> Bool {
+        settingsSaved = persist { try repository.saveSettings(settings) } != nil
+        return settingsSaved
     }
 
     /// - Returns: whether the vault kept it; a failure is already reported.

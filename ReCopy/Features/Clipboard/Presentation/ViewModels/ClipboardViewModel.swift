@@ -41,6 +41,17 @@ final class ClipboardViewModel {
         sections(of: session).flatMap(\.1)
     }
 
+    /// Selects an entry just made, clearing the search and filters if they keep it out of the list.
+    func reveal(_ id: UUID, in session: ClipboardSession) {
+        if !visibleItems(of: session).contains(where: { $0.id == id }) {
+            query = ""
+            type = nil
+            dateFilter = .anyTime
+            group = nil
+        }
+        selectedID = id
+    }
+
     func selected(in session: ClipboardSession) -> ClipItem? {
         let visible = visibleItems(of: session)
         return visible.first { $0.id == selectedID } ?? visible.first
