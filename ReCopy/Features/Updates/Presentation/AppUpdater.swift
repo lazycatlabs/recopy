@@ -5,7 +5,11 @@ import OSLog
 /// Settings › Updates.
 @Observable
 final class AppUpdater {
-    enum Phase { case idle, installing, failed }
+    enum Phase: Equatable {
+        case idle, installing
+        /// Keeps the release, so it can still be downloaded by hand.
+        case failed(AppRelease)
+    }
 
     static let shared = AppUpdater()
     /// Passed to the reopened app, which then confirms the update.
@@ -22,12 +26,12 @@ final class AppUpdater {
             NSApp.terminate(nil)
         } catch {
             Log.updates.error("Update failed: \(String(describing: error), privacy: .public)")
-            phase = .failed
+            phase = .failed(release)
         }
     }
 
     /// Forgets a failure, so the update can be tried again.
     func reset() {
-        if phase == .failed { phase = .idle }
+        if case .failed = phase { phase = .idle }
     }
 }

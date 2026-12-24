@@ -19,16 +19,16 @@ struct UpdatesSettingsPage: View {
         SettingsGroup(L(.settingsUpdates), footer: L(.updateBrewHint)) {
             SettingsRow(title, symbol: symbol, subtitle: L(.updateCurrent(current))) {
                 HStack {
-                    if case let .available(release) = status, updater.phase != .installing {
-                        if release.archive != nil, updater.phase == .idle {
+                    if case let .failed(release) = updater.phase {
+                        // Couldn't install it itself (e.g. no permission to replace the app): download it by hand.
+                        downloadButton(release)
+                    } else if case let .available(release) = status, updater.phase == .idle {
+                        if release.archive == nil {
+                            downloadButton(release)
+                        } else {
                             Button(L(.updateInstall)) { Task { await updater.install(release) } }
                                 .buttonStyle(.borderedProminent)
                                 .accessibilityIdentifier("settings.updateInstall")
-                        } else {
-                            // Can't install it itself (e.g. no permission to replace the app): download it by hand.
-                            Button(L(.updateDownload)) { NSWorkspace.shared.open(release.url) }
-                                .buttonStyle(.borderedProminent)
-                                .accessibilityIdentifier("settings.updateDownload")
                         }
                     }
                     if status == .checking || updater.phase == .installing {
@@ -51,6 +51,12 @@ struct UpdatesSettingsPage: View {
             }
         }
         .task { await check() }
+    }
+
+    private func downloadButton(_ release: AppRelease) -> some View {
+        Button(L(.updateDownload)) { NSWorkspace.shared.open(release.url) }
+            .buttonStyle(.borderedProminent)
+            .accessibilityIdentifier("settings.updateDownload")
     }
 
     private var title: String {
