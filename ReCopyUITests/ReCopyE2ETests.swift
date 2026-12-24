@@ -1251,8 +1251,15 @@ extension ReCopyE2ETests {
 // Extract Text, feedback for groups, and hiding what an entry holds.
 extension ReCopyE2ETests {
     func test24ExtractTextFromAnImageInOneStep() {
-        launch(open: "panel:image")
+        launch(open: "panel")
         XCTAssertTrue(element("panel.search").waitForExistence(timeout: timeout))
+        send("copy:textImage")
+        let image = row(containing: "1,200×800")
+        XCTAssertTrue(image.waitForExistence(timeout: timeout))
+        image.click()
+        XCTAssertTrue(waitUntil { !self.element("panel.toast").exists })
+        settle()
+        screenshot(panel, "75-image-with-text")
         clipboard.clearContents()
         panel.typeKey("k", modifierFlags: .command)
         let extract = element("panel.actionsMenu").buttons["Extract Text"]
@@ -1261,11 +1268,12 @@ extension ReCopyE2ETests {
         extract.click()
         // macOS prepares the accurate text model the first time, which takes up to a minute.
         let read = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            self.clipboard.string(forType: .string)?.contains("Revenue") == true
+            self.clipboard.string(forType: .string)?.contains("Design Workshop") == true
         }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [read], timeout: 120), .completed, "The image's text is on the clipboard")
         XCTAssertTrue(waitUntil { self.element("panel.toast").exists }, "A toast confirms it")
-        XCTAssertTrue(row(containing: "Revenue").waitForExistence(timeout: timeout), "The text is its own entry")
+        XCTAssertTrue(waitUntil { self.row(containing: "Design Workshop").exists }, "The text is its own entry")
+        XCTAssertEqual(clipboard.string(forType: .string)?.contains("RSVP: admin@lazycatlabs.com"), true, "Down to the last line")
         settle()
         screenshot(panel, "67-extracted-text-entry")
     }

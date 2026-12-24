@@ -6,7 +6,7 @@ import SwiftUI
 /// Sets ReCopy up for the E2E tests (`-e2e`): a fresh vault in a temporary folder with sample entries, a private
 /// clipboard, no global shortcut, and commands the tests send as distributed notifications
 /// ("panel", "panel:image", "settings", "welcome", "annotate", "hide", "pasteSpecial", "copy:imageFile",
-/// "copy:videoFile", "copy:audioFile", "recordPaste").
+/// "copy:textImage", "copy:videoFile", "copy:audioFile", "recordPaste").
 enum E2EFixtures {
     private static var observer: Any?
     /// Called when the row of a group just added starts waiting to take the keyboard.
@@ -50,6 +50,11 @@ enum E2EFixtures {
         case "pasteSpecial": delegate.panel.pasteSpecialLatest()
         // An image file copied in Finder. Written by the app: the test runner's own files are in its sandbox.
         case "copy:imageFile": copyImageFile()
+        // An image with several lines of text, copied as a screenshot is.
+        case "copy:textImage":
+            let pasteboard = NSPasteboard(name: NSPasteboard.Name(E2EMode.defaultsSuite))
+            pasteboard.clearContents()
+            pasteboard.setData(png(SamplePoster(), size: CGSize(width: 1200, height: 800)), forType: .png)
         // A video (Sample.mov, 1280 × 720 with sound) or an audio file (Sample.wav) copied in Finder, made by the app.
         case "copy:videoFile", "copy:audioFile": Task { await copyMediaFile(video: command == "copy:videoFile") }
         // A paste counted, without sending ⌘V anywhere.
@@ -155,10 +160,30 @@ enum E2EFixtures {
 
     private static let chartSize = CGSize(width: 1440, height: 900)
 
-    private static func chartPNG() -> Data? {
-        let renderer = ImageRenderer(content: SampleChart().frame(width: chartSize.width, height: chartSize.height))
+    private static func chartPNG() -> Data? { png(SampleChart(), size: chartSize) }
+
+    private static func png(_ view: some View, size: CGSize) -> Data? {
+        let renderer = ImageRenderer(content: view.frame(width: size.width, height: size.height))
         renderer.scale = 1
         return renderer.nsImage?.pngRepresentation
+    }
+}
+
+/// An event poster to extract the text from.
+private struct SamplePoster: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 36) {
+            Text(verbatim: "Design Workshop").font(.system(size: 96, weight: .bold))
+            Text(verbatim: "Friday, 14 March at 09:00")
+            Text(verbatim: "Lazycat Studio, Room 4")
+            Text(verbatim: "Bring your laptop and charger")
+            Text(verbatim: "RSVP: admin@lazycatlabs.com")
+        }
+        .font(.system(size: 52))
+        .foregroundStyle(.white)
+        .padding(80)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background(LinearGradient(colors: [.indigo, .purple], startPoint: .topLeading, endPoint: .bottomTrailing))
     }
 }
 
