@@ -3,6 +3,15 @@
 What changed in each version of ReCopy (called Copaste before). The newest version is first. Each version's section is also the text for
 its GitHub release (tag `vX.Y.Z`).
 
+## 0.19.0 — 2026-12-25
+
+### New
+
+- **Update without leaving ReCopy.** Click Update and Relaunch in Settings › Updates: ReCopy downloads the new version,
+  checks its signature, replaces itself and opens again. If that doesn't work, your current version stays and you can
+  still download the update from GitHub. This starts with the update after 0.19.0; get 0.19.0 itself the usual way.
+  <!-- github-only -->
+
 ## 0.18.0 — 2026-12-24
 
 ### New
