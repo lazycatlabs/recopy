@@ -294,7 +294,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 0.17.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.lazycatlabs.recopy;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lazycatlabs.recopy.debug;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;

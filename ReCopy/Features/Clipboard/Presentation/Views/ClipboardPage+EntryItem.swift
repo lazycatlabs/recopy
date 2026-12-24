@@ -47,7 +47,7 @@ extension ClipboardPage {
             .accessibilityIdentifier(quickKey != nil ? "row.quickKey" : codeName != nil ? "row.code" : "row")
         }
 
-        private var codeName: String? { session.codeName(of: item) }
+        private var codeName: String? { item.isHidden ? nil : session.codeName(of: item) }
 
         private var trimmedQuery: String { query.trimmingCharacters(in: .whitespaces) }
 

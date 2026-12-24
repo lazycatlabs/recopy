@@ -22,7 +22,7 @@ struct ClipboardPage: View {
             HStack(spacing: 0) {
                 list.frame(width: Metrics.Panel.listWidth)
                 Divider()
-                DetailSection(model: model, noteFocused: $noteFocused) { searchFocused = true }
+                DetailSection(model: model, noteFocused: $noteFocused, perform: perform) { searchFocused = true }
             }
             Divider()
             FooterSection(model: model, perform: perform, performMany: performMany, onDrag: onDrag)
@@ -44,6 +44,7 @@ struct ClipboardPage: View {
         .ignoresSafeArea()
         .animation(.snappy, value: model.toast)
         .onAppear { searchFocused = true }
+        .onChange(of: model.extracted == nil) { if model.extracted == nil { searchFocused = true } }
         .onChange(of: noteFocused) { model.editsNote = noteFocused }
         .onChange(of: model.editsNote) { if !model.editsNote { searchFocused = true } }
     }

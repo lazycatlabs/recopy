@@ -4,6 +4,8 @@ extension ClipboardPage {
     /// The "Information" table under the preview.
     struct InfoSection: View {
         let item: ClipItem
+        /// Leaves out what describes the content itself, for a hidden entry.
+        var masksContent = false
         @Environment(ClipboardSession.self) private var session
 
         private static let dateFormatter: DateFormatter = {
@@ -34,7 +36,7 @@ extension ClipboardPage {
             if let source = item.sourceName { rows.append(InfoRow(label: L(.infoSource), value: source, isSource: true)) }
             rows.append(InfoRow(label: L(.infoType), value: item.kind.title))
             if let group = session.group(of: item) { rows.append(InfoRow(label: L(.infoGroup), value: group.name)) }
-            rows += kindRows
+            if !masksContent { rows += kindRows }
             rows.append(InfoRow(label: L(.infoTimesCopied), value: item.copyCount.formatted()))
             rows.append(InfoRow(label: L(.infoTimesPasted), value: item.pasteCount.formatted()))
             rows.append(InfoRow(label: L(.infoFirstCopied), value: Self.dateFormatter.string(from: item.firstCopied)))

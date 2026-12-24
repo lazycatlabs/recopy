@@ -10,8 +10,10 @@ nonisolated enum AppDefaults {
             if E2EMode.startsFresh { defaults.removePersistentDomain(forName: E2EMode.defaultsSuite) }
             return defaults
         }
-        #endif
+        #else
+        // Debug builds have their own bundle ID, and must not pick up the user's vault.
         migrateFromCopaste(into: .standard)
+        #endif
         return .standard
     }()
 

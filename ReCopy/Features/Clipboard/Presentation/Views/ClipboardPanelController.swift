@@ -3,16 +3,10 @@ import Carbon.HIToolbox
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// A panel that takes the keyboard without bringing ReCopy to the front, so the app the user was in
-/// stays active and can receive the paste (like Spotlight).
-private final class FloatingPanel: NSPanel {
-    override var canBecomeKey: Bool { true }
-}
-
 /// Shows and hides the clipboard window, handles its keyboard shortcuts and performs the entry actions.
 final class ClipboardPanelController: NSObject, NSWindowDelegate {
     private let container: AppContainer
-    private let model = ClipboardViewModel()
+    let model = ClipboardViewModel()
     private var panel: FloatingPanel?
     /// Paste Special's options, opened at the pointer in place of the clipboard window.
     private var specialPanel: FloatingPanel?
@@ -55,7 +49,7 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate {
             }
         }
         model.reset()
-        model.selectedID = id
+        if let id { model.reveal(id, in: session) }
         if let toast { model.showToast(toast) }
         Task { await session.reload() }
         let panel = panel ?? makePanel()
@@ -233,10 +227,12 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate {
         return true
     }
 
-    /// esc closes the actions, then clears the marked entries, then the search, then the window.
+    /// esc closes the actions, then an image's extracted text, then clears the marked entries, then the search, then the window.
     private func escape() {
         if model.showsActions {
             model.showsActions = false
+        } else if model.extracted != nil {
+            model.extracted = nil
         } else if !model.markedIDs.isEmpty {
             model.markedIDs = []
         } else if !model.query.isEmpty {
@@ -265,6 +261,10 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate {
 
     func perform(_ action: ClipAction, on item: ClipItem) {
         guard let session else { return }
+        // The image's text is on show instead of the image: that's what's copied and pasted.
+        if let extracted = model.extracted, extracted.item.id == item.id, action == .paste || action == .copy {
+            return use(extracted, pasting: action == .paste, session: session)
+        }
         switch action {
         case .paste: paste(item, session: session)
         case .copy: session.copy(item); hide()
@@ -284,6 +284,8 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate {
         case .saveToFile: save(item, session: session)
         case .shareQR: share(item, session: session)
         case .pin: session.togglePin(item)
+        case .hide: session.toggleHidden(item); model.clearToast(); model.extracted = nil
+        case .extractText: extractText(item, session: session)
         case .delete:
             model.moveSelection(by: 1, in: session)
             if model.selectedID == item.id { model.moveSelection(by: -1, in: session) }
@@ -425,12 +427,12 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate {
             return special.start { [weak self, weak session] file in
                 guard let self, let session, model.mediaPasteSpecial === special else { return }
                 guard session.writeExported(file, for: special.item, pasting: pastes) else { return }
-                closePasteSpecial(pasting: pasting, pastes: pastes)
+                close(pasting: pasting, pastes: pastes)
             }
         } else {
             return
         }
-        closePasteSpecial(pasting: pasting, pastes: pastes)
+        close(pasting: pasting, pastes: pastes)
     }
 
     func copy(_ items: [ClipItem]) {
@@ -496,16 +498,16 @@ extension ClipboardPanelController {
         hide(restoringFocus: false)
         MacWindows.show(id: "annotate", title: L(.actionAnnotate), size: Metrics.Annotate.windowSize) {
             AnnotationEditorPage(image: image) { [weak self] png, width, height in
-                let saved = session.addImage(png, width: width, height: height)
+                let saved = session.addImage(png, width: width, height: height, hidden: session.isHidden(item))
                 MacWindows.close(id: "annotate")
                 // Show the result, so it's clear the annotated copy was saved and is on the clipboard. A moment later:
                 // closing the editor makes ReCopy a menu bar app again, which would take the keyboard from (and so
                 // close) a window opened right now.
                 DispatchQueue.main.asyncAfter(deadline: .now() + Metrics.Annotate.reopenDelay) {
-                    self?.show(selecting: saved?.id, toast: L(.toastAnnotated))
+                    self?.show(selecting: saved?.id, toast: saved == nil ? L(.toastImageCopied) : L(.toastAnnotated))
                 }
             } onCopy: { png, width, height in
-                session.copyImage(png, width: width, height: height)
+                session.copyImage(png, width: width, height: height, hidden: session.isHidden(item))
                 MacWindows.close(id: "annotate")
             } onCancel: {
                 MacWindows.close(id: "annotate")
@@ -584,7 +586,8 @@ extension ClipboardPanelController {
         }
     }
 
-    private func closePasteSpecial(pasting: Bool, pastes: Bool) {
+    /// Closes the window, then sends ⌘V, or asks for the access it needs.
+    func close(pasting: Bool, pastes: Bool) {
         let target = previousApp
         hide()
         if pastes { pressCommandV(once: target) } else if pasting { PasteSimulator.requestAccess() }

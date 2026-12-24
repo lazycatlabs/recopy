@@ -25,6 +25,8 @@ final class ClipboardViewModel {
     var textPasteSpecial: TextPasteSpecialModel?
     var mediaPasteSpecial: MediaPasteSpecialModel?
     var showsPasteSpecial: Bool { pasteSpecial != nil || textPasteSpecial != nil || mediaPasteSpecial != nil }
+    /// The text found in the selected image, shown in its place until another entry is selected.
+    var extracted: ExtractedText?
     /// A short confirmation shown at the bottom of the window, e.g. after copying an entry.
     private(set) var toast: String?
     @ObservationIgnored private var toastTask: Task<Void, Never>?
@@ -39,6 +41,17 @@ final class ClipboardViewModel {
     /// The entries in the order they are shown, for keyboard navigation and ⌘1…⌘9.
     func visibleItems(of session: ClipboardSession) -> [ClipItem] {
         sections(of: session).flatMap(\.1)
+    }
+
+    /// Selects an entry just made, clearing the search and filters if they keep it out of the list.
+    func reveal(_ id: UUID, in session: ClipboardSession) {
+        if !visibleItems(of: session).contains(where: { $0.id == id }) {
+            query = ""
+            type = nil
+            dateFilter = .anyTime
+            group = nil
+        }
+        selectedID = id
     }
 
     func selected(in session: ClipboardSession) -> ClipItem? {
@@ -118,6 +131,14 @@ final class ClipboardViewModel {
         }
     }
 
+    /// Takes away the toast on show, in the window or over the screen: once an entry is hidden, it may still show
+    /// what the entry holds.
+    func clearToast() {
+        toastTask?.cancel()
+        toast = nil
+        ToastPresenter.shared.hide()
+    }
+
     func reset() {
         query = ""
         selectedID = nil
@@ -131,6 +152,7 @@ final class ClipboardViewModel {
         mediaPasteSpecial?.cancel()
         mediaPasteSpecial = nil
         showsQuickPasteKeys = false
+        extracted = nil
         toast = nil
     }
 }
