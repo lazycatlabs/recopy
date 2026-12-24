@@ -333,6 +333,7 @@ S = {
     "updateInstall": ("Update and Relaunch", "Perbarui & Buka Ulang"),
     "updateInstalling": ("Downloading and installing…", "Mengunduh dan memasang…"),
     "updateInstallFailed": ("Couldn't install the update", "Tidak bisa memasang pembaruan"),
+    "updateDone": ("ReCopy was updated to %@", "ReCopy diperbarui ke %@"),
     "updateBrewHint": (
         "Installed with Homebrew? Update with: brew upgrade --cask recopy",
         "Dipasang lewat Homebrew? Perbarui dengan: brew upgrade --cask recopy",
