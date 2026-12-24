@@ -44,7 +44,7 @@ Kenalin ReCopy, riwayat clipboard buat Mac. Semua yang kamu salin (teks, link, g
 ✅ Coret-coret dan blur gambar sebelum dibagikan
 ✅ Pin item favorit biar selalu di atas
 ✅ Sinkron antar-Mac lewat iCloud Drive / Google Drive / OneDrive
-✅ Password nggak pernah dicatat, tanpa akun, tanpa iklan
+✅ Password yang ditandai rahasia nggak pernah dicatat, tanpa akun, tanpa iklan
 
 Gratis dan open source. Download di 👉 https://recopy.lazycatlabs.com
 
@@ -62,7 +62,7 @@ Clipboard Mac cuma ingat SATU hal. ReCopy ingat semuanya. 📋✨
 
 Tekan ⇧⌘V, cari yang pernah kamu salin, tempel lagi. Teks, link, gambar, warna, file, bahkan kode. Semua tersimpan di folder pilihanmu, bisa sinkron antar-Mac.
 
-🔒 Password tidak pernah dicatat
+🔒 Password yang ditandai rahasia tidak pernah dicatat
 ☁️ Sinkron via iCloud Drive / Google Drive / OneDrive
 🆓 Gratis & open source
 
@@ -80,7 +80,7 @@ Teks tiap slide (judul, lalu yang ditampilkan):
 3. Tahu apa yang kamu salin. (Teks · Link · Warna · Gambar · File · Kode)
 4. Screenshot jadi bisa dicari. (teks di gambar dikenali langsung di Mac)
 5. Coret, blur, kecilkan. (editor anotasi + Paste Special)
-6. Privat & gratis. (Tanpa akun · Password tidak dicatat · Open source · Link di bio)
+6. Privat & gratis. (Tanpa akun · Password bertanda rahasia tidak dicatat · Open source · Link di bio)
 
 ### Reel / Story (15 detik)
 
@@ -128,7 +128,7 @@ Video kegedean? Paste Special bisa mengecilkannya dulu.
 Post 5
 
 ```text
-Privasi: tanpa akun, tanpa analytics, password tidak dicatat. Riwayat disimpan di folder milikmu sendiri, taruh di iCloud Drive kalau mau sinkron antar-Mac.
+Privasi: tanpa akun, tanpa analytics, password yang ditandai rahasia tidak dicatat. Riwayat disimpan di folder milikmu sendiri, taruh di iCloud Drive kalau mau sinkron antar-Mac.
 ```
 
 Post 6

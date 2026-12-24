@@ -44,7 +44,7 @@ Meet ReCopy, a clipboard history for your Mac. Everything you copy (text, links,
 ✅ Mark up and blur images before you share them
 ✅ Pin favourites so they stay on top
 ✅ Sync between Macs with iCloud Drive / Google Drive / OneDrive
-✅ Passwords are never recorded, no account, no ads
+✅ Passwords marked as secret are never recorded, no account, no ads
 
 Free and open source. Download it 👉 https://recopy.lazycatlabs.com
 
@@ -62,7 +62,7 @@ Your Mac's clipboard remembers ONE thing. ReCopy remembers everything. 📋✨
 
 Press ⇧⌘V, find what you copied, paste it again. Text, links, images, colours, files, even code. It all lives in a folder you choose and can sync between your Macs.
 
-🔒 Passwords are never recorded
+🔒 Passwords marked as secret are never recorded
 ☁️ Sync with iCloud Drive / Google Drive / OneDrive
 🆓 Free & open source
 
@@ -80,7 +80,7 @@ Text for each slide (headline, then what to show):
 3. It knows what you copied. (Text · Links · Colours · Images · Files · Code)
 4. Screenshots become searchable. (text in images is recognised on your Mac)
 5. Mark up, blur, shrink. (annotation editor + Paste Special)
-6. Private & free. (No account · Passwords never recorded · Open source · Link in bio)
+6. Private & free. (No account · Passwords marked as secret never recorded · Open source · Link in bio)
 
 ### Reel / Story (15 seconds)
 
@@ -128,7 +128,7 @@ Video too big? Paste Special shrinks it first.
 Post 5
 
 ```text
-Privacy: no account, no analytics, passwords never recorded. Your history lives in your own folder. Put it in iCloud Drive to sync between Macs.
+Privacy: no account, no analytics, passwords marked as secret are never recorded. Your history lives in your own folder. Put it in iCloud Drive to sync between Macs.
 ```
 
 Post 6
