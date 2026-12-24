@@ -1,6 +1,6 @@
 import OSLog
 
-/// ReCopy's loggers, one per area (`log stream --predicate 'subsystem == "com.lazycatlabs.recopy"'`). Use these, never `print`.
+/// ReCopy's loggers, one per area (`log stream --predicate 'subsystem BEGINSWITH "com.lazycatlabs.recopy"'`). Use these, never `print`.
 nonisolated enum Log {
     private static let subsystem = Bundle.main.bundleIdentifier ?? "com.lazycatlabs.recopy"
 

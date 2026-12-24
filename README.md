@@ -202,7 +202,7 @@ scripts/               String catalog generator, release packaging
 <summary><b>Diagnostics</b></summary>
 
 ```bash
-/usr/bin/log show --last 5m --predicate 'subsystem == "com.lazycatlabs.recopy"'
+/usr/bin/log show --last 5m --predicate 'subsystem BEGINSWITH "com.lazycatlabs.recopy"'
 ```
 
 </details>
