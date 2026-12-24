@@ -1528,6 +1528,23 @@
         }
       }
     },
+    "groupAddHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press ↩ to add the group"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tekan ↩ untuk menambah grup"
+          }
+        }
+      }
+    },
     "groupAll": {
       "extractionState": "manual",
       "localizations": {
@@ -1655,6 +1672,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tanpa Grup"
+          }
+        }
+      }
+    },
+    "groupSaveHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press ↩ to save the name"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tekan ↩ untuk menyimpan nama"
+          }
+        }
+      }
+    },
+    "groupSaveName": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save Name"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simpan Nama"
           }
         }
       }
@@ -5953,6 +6004,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld entri disalin — siap ditempel"
+          }
+        }
+      }
+    },
+    "toastGroupAdded": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group “%@” added"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grup “%@” ditambahkan"
           }
         }
       }

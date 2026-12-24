@@ -16,28 +16,58 @@ struct GroupsSettingsPage: View {
             if session.settings.groups.isEmpty {
                 SettingsRow(L(.groupsEmpty), symbol: "folder.badge.questionmark") { EmptyView() }
             }
-            ForEach($session.settings.groups) { $group in
-                let count = session.items.count { $0.groupID == group.id }
-                SettingsRow(L(.groupEntries(count)), symbol: "folder",
-                            subtitle: session.hasDuplicateName(group) ? L(.groupNameTaken) : nil) {
-                    TextField(L(.groupNewName), text: $group.name)
-                        .textFieldStyle(.roundedBorder)
-                        .frame(width: Metrics.Settings.groupNameWidth)
-                        .focused($editedGroup, equals: group.id)
-                        .task {
-                            let id = group.id
-                            guard id == addedGroup else { return }
-                            // Until the new field is in the window, the first field would take the keyboard instead.
-                            // Cancelled if the group is deleted meanwhile.
-                            guard (try? await Task.sleep(for: Metrics.Settings.newFieldFocusDelay)) != nil else { return }
-                            editedGroup = id
-                        }
-                        .accessibilityIdentifier("settings.groupName")
-                    Button(L(.actionDelete), systemImage: "trash") { session.deleteGroup(group) }
-                        .labelStyle(.iconOnly)
-                        .buttonStyle(.borderless)
-                }
-            }
+            ForEach($session.settings.groups) { $group in row($group) }
         }
+    }
+
+    private func row(_ group: Binding<ClipGroup>) -> some View {
+        let id = group.wrappedValue.id
+        let count = session.items.count { $0.groupID == id }
+        return SettingsRow(L(.groupEntries(count)), symbol: "folder", subtitle: hint(for: group.wrappedValue)) {
+            TextField(L(.groupNewName), text: group.name)
+                .textFieldStyle(.roundedBorder)
+                .frame(width: Metrics.Settings.groupNameWidth)
+                .focused($editedGroup, equals: id)
+                .onSubmit { confirm(group.wrappedValue) }
+                .task {
+                    guard id == addedGroup else { return }
+                    // Until the new field is in the window, the first field would take the keyboard instead.
+                    // Cancelled if the group is deleted meanwhile.
+                    guard (try? await Task.sleep(for: Metrics.Settings.newFieldFocusDelay)) != nil else { return }
+                    editedGroup = id
+                }
+                .accessibilityIdentifier("settings.groupName")
+                // After the identifier, which would otherwise replace the button's own.
+                .overlay(alignment: .trailing) {
+                    if editedGroup == id { confirmButton(group.wrappedValue) }
+                }
+            Button(L(.actionDelete), systemImage: "trash") { session.deleteGroup(group.wrappedValue) }
+                .labelStyle(.iconOnly)
+                .buttonStyle(.borderless)
+        }
+    }
+
+    /// The ↩ key at the end of the name being typed, which can be clicked too.
+    private func confirmButton(_ group: ClipGroup) -> some View {
+        Button { confirm(group) } label: { KeyCap(text: "↩") }
+            .buttonStyle(.plain)
+            .padding(.trailing, Spacing.xs)
+            .accessibilityLabel(group.id == addedGroup ? L(.groupAdd) : L(.groupSaveName))
+            .accessibilityIdentifier("settings.groupConfirm")
+    }
+
+    private func hint(for group: ClipGroup) -> String? {
+        if session.hasDuplicateName(group) { return L(.groupNameTaken) }
+        guard group.id == editedGroup else { return nil }
+        return group.id == addedGroup ? L(.groupAddHint) : L(.groupSaveHint)
+    }
+
+    /// ↩: the name is done. Names are saved as they're typed, so this ends the typing and says the group was added.
+    private func confirm(_ group: ClipGroup) {
+        guard !group.name.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        editedGroup = nil
+        guard group.id == addedGroup else { return }
+        addedGroup = nil
+        session.announce(L(.toastGroupAdded(group.name)))
     }
 }
