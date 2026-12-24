@@ -6,8 +6,9 @@
 #   scripts/e2e.sh [extra xcodebuild args, e.g. -only-testing:ReCopyUITests/ReCopyE2ETests/test01PanelHasNewLookAndAnyDayFilter]
 #
 # The tests drive the real UI, so leave the Mac alone while they run (about 4 minutes): moving the mouse or
-# switching apps makes drag and menu tests fail. A running ReCopy is quit
-# first: it shares the bundle ID and would answer the test's commands.
+# switching apps makes drag and menu tests fail. The tests use the Debug
+# build (com.lazycatlabs.recopy.debug), so the installed ReCopy keeps running. Only a running debug build is quit first:
+# it would answer the test's commands.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -15,8 +16,7 @@ OUT="$PWD/e2e-output"
 rm -rf "$OUT"
 mkdir -p "$OUT/screenshots"
 
-osascript -e 'tell application id "com.lazycatlabs.recopy" to quit' 2>/dev/null || true
-osascript -e 'tell application id "com.lazycatlabs.copaste" to quit' 2>/dev/null || true  # the app before its rename
+osascript -e 'tell application id "com.lazycatlabs.recopy.debug" to quit' 2>/dev/null || true
 
 STATUS=0
 # No automatic screen recordings: they would capture whatever else is on screen.

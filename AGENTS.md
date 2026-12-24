@@ -32,8 +32,11 @@ xcodebuild -project ReCopy.xcodeproj -scheme ReCopy -destination 'platform=macOS
 xcodebuild -project ReCopy.xcodeproj -scheme ReCopy -destination 'platform=macOS' test
 bundle exec fastlane mac release   # App Store: build, upload, listing, submit (see Releases)
 scripts/appstore_screenshots.sh    # App Store screenshots from the E2E sample vault, into fastlane/screenshots/
-scripts/e2e.sh   # E2E UI tests; screenshots in e2e-output/ (git-ignored). Drives the real mouse; quits a running ReCopy.
+scripts/e2e.sh   # E2E UI tests; screenshots in e2e-output/ (git-ignored). Drives the real mouse; the installed ReCopy keeps running.
 ```
+
+Always test with a Debug build: its bundle ID is `com.lazycatlabs.recopy.debug` (Release: `com.lazycatlabs.recopy`), so it has its
+own preferences and permissions and never touches the ReCopy installed on the Mac. Keep that suffix.
 
 E2E runs launch the app with `-e2e` (Debug only, see `AppDefaults.swift` / `E2EFixtures.swift`): a throwaway vault with
 sample entries, a private clipboard and separate preferences, plus commands sent as distributed notifications.
