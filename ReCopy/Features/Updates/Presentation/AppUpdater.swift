@@ -17,9 +17,8 @@ final class AppUpdater {
         guard phase != .installing, let archive = release.archive else { return }
         phase = .installing
         do {
-            let app = Bundle.main.bundleURL
-            try await UpdateInstaller.install(archive, version: release.version, over: app)
-            try UpdateInstaller.reopenAfterQuit(app, argument: Self.updatedArgument)
+            try await UpdateInstaller.install(archive, version: release.version, over: Bundle.main.bundleURL,
+                                              reopeningWith: Self.updatedArgument)
             NSApp.terminate(nil)
         } catch {
             Log.updates.error("Update failed: \(String(describing: error), privacy: .public)")

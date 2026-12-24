@@ -41,4 +41,13 @@ struct UpdateUseCasesTests {
             try UpdateInstaller.verify(textEdit, version: "0.0.0", replacing: textEdit)
         }
     }
+
+    @Test func aFailedSwapKeepsTheInstalledApp() throws {
+        let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let installed = root.appending(path: "Old.app")
+        try FileManager.default.createDirectory(at: installed, withIntermediateDirectories: true)
+        #expect(throws: (any Error).self) { try UpdateInstaller.replace(installed, with: root.appending(path: "Missing.app")) }
+        #expect(FileManager.default.fileExists(atPath: installed.path(percentEncoded: false)))
+    }
 }
