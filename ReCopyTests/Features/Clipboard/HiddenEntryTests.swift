@@ -135,7 +135,9 @@ struct HiddenEntryTests {
         #expect(NSImage(pasteboard: board) != nil)
     }
 
-    @Test func extractingFromAnImageWithoutTextSaysSo() async throws {
+    /// Hosted Macs can hang inside Vision's accurate text model.
+    @Test(.disabled(if: ProcessInfo.processInfo.environment["RECOPY_SKIP_ENCODING"] != nil))
+    func extractingFromAnImageWithoutTextSaysSo() async throws {
         let (session, _, root) = makeSession()
         defer { try? FileManager.default.removeItem(at: root) }
         var toasts: [String] = []
@@ -208,7 +210,7 @@ private nonisolated struct FailingClipRepository: ClipRepository {
 }
 
 /// A vault folder that isn't remembered anywhere.
-private final class TemporaryVault: VaultRepository {
+final class TemporaryVault: VaultRepository {
     func resolveVault() -> URL? { nil }
     func prepare(_ url: URL) throws { try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true) }
     func forget() {}
