@@ -17,4 +17,16 @@ struct UpdateUseCasesTests {
         #expect(UpdateUseCases.update(in: releases, current: "0.1.1")?.version == "0.2.0")
         #expect(UpdateUseCases.update(in: releases, current: "0.2.0") == nil)
     }
+
+    @Test func findsTheZipOfARelease() throws {
+        let json = #"""
+        [{"tag_name": "v0.2.0", "html_url": "https://example.com/r", "draft": false, "prerelease": false, "assets": [
+            {"name": "ReCopy-0.2.0.dmg", "browser_download_url": "https://example.com/a.dmg"},
+            {"name": "ReCopy-0.2.0.zip", "browser_download_url": "https://example.com/a.zip"}]},
+         {"tag_name": "v0.1.0", "html_url": "https://example.com/r", "draft": false, "prerelease": false, "assets": []}]
+        """#
+        let releases = try GitHubReleasesDataSource.decode(Data(json.utf8))
+        #expect(releases.map(\.version) == ["0.2.0", "0.1.0"])
+        #expect(releases.map(\.archive) == [URL(string: "https://example.com/a.zip"), nil])
+    }
 }
