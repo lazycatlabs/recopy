@@ -1460,6 +1460,57 @@
         }
       }
     },
+    "extractedCopyAll": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy All"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salin Semua"
+          }
+        }
+      }
+    },
+    "extractedCopySelection": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Selection"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salin Pilihan"
+          }
+        }
+      }
+    },
+    "extractedShowImage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Image"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tampilkan Gambar"
+          }
+        }
+      }
+    },
     "feedbackSubject": {
       "extractionState": "manual",
       "localizations": {

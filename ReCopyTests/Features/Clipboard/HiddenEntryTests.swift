@@ -143,9 +143,32 @@ struct HiddenEntryTests {
         session.settings.showToasts = false
         let png = try #require(redImage().pngRepresentation)
         let item = try #require(session.addImage(png, width: 64, height: 64))
-        #expect(await session.extractText(from: item) == nil)
+        #expect(await session.recognizeText(in: item) == nil)
         #expect(session.items.count == 1)
         #expect(toasts == [L(.pasteSpecialNoText)])
+    }
+
+    /// The image's text on show: ⌘↩ copies the selected part, or everything, and hiding the image takes it away.
+    @Test func copiesThePartOfAnImagesTextThatIsSelected() throws {
+        let (_, board, root) = makeSession()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let container = AppContainer(vaults: TemporaryVault()) { SystemPasteboard(pasteboard: board) }
+        container.open(root)
+        let session = try #require(container.session)
+        let png = try #require(redImage().pngRepresentation)
+        let item = try #require(session.addImage(png, width: 64, height: 64))
+        let controller = ClipboardPanelController(container: container)
+
+        controller.model.extracted = ExtractedText(item: item, text: "one\ntwo")
+        controller.perform(.copy, on: item)
+        #expect(board.string(forType: .string) == "one\ntwo")
+        controller.model.extracted?.selection = "two"
+        controller.perform(.copy, on: item)
+        #expect(board.string(forType: .string) == "two")
+        #expect(session.items.contains { $0.text == "two" })
+
+        controller.perform(.hide, on: item)
+        #expect(controller.model.extracted == nil)
     }
 
     @Test func movingToAGroupSaysSoOnce() throws {

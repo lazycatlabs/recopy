@@ -227,10 +227,12 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate {
         return true
     }
 
-    /// esc closes the actions, then clears the marked entries, then the search, then the window.
+    /// esc closes the actions, then an image's extracted text, then clears the marked entries, then the search, then the window.
     private func escape() {
         if model.showsActions {
             model.showsActions = false
+        } else if model.extracted != nil {
+            model.extracted = nil
         } else if !model.markedIDs.isEmpty {
             model.markedIDs = []
         } else if !model.query.isEmpty {
@@ -259,6 +261,10 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate {
 
     func perform(_ action: ClipAction, on item: ClipItem) {
         guard let session else { return }
+        // The image's text is on show instead of the image: that's what's copied and pasted.
+        if let extracted = model.extracted, extracted.item.id == item.id, action == .paste || action == .copy {
+            return use(extracted, pasting: action == .paste, session: session)
+        }
         switch action {
         case .paste: paste(item, session: session)
         case .copy: session.copy(item); hide()
@@ -278,7 +284,7 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate {
         case .saveToFile: save(item, session: session)
         case .shareQR: share(item, session: session)
         case .pin: session.togglePin(item)
-        case .hide: session.toggleHidden(item); model.clearToast()
+        case .hide: session.toggleHidden(item); model.clearToast(); model.extracted = nil
         case .extractText: extractText(item, session: session)
         case .delete:
             model.moveSelection(by: 1, in: session)
@@ -421,12 +427,12 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate {
             return special.start { [weak self, weak session] file in
                 guard let self, let session, model.mediaPasteSpecial === special else { return }
                 guard session.writeExported(file, for: special.item, pasting: pastes) else { return }
-                closePasteSpecial(pasting: pasting, pastes: pastes)
+                close(pasting: pasting, pastes: pastes)
             }
         } else {
             return
         }
-        closePasteSpecial(pasting: pasting, pastes: pastes)
+        close(pasting: pasting, pastes: pastes)
     }
 
     func copy(_ items: [ClipItem]) {
@@ -487,15 +493,6 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate {
 // MARK: Annotating, saving and sharing
 
 extension ClipboardPanelController {
-    /// Copies the text in the image and selects its new entry. The window stays open, so what was read can be checked.
-    private func extractText(_ item: ClipItem, session: ClipboardSession) {
-        model.showsActions = false
-        model.showToast(L(.pasteSpecialRecognizing))
-        Task {
-            if let entry = await session.extractText(from: item) { model.reveal(entry.id, in: session) }
-        }
-    }
-
     private func annotate(_ item: ClipItem, session: ClipboardSession) {
         guard let image = (session.imageURL(of: item) ?? session.blobURL(item.blob)).flatMap(ImageCache.image) else { return }
         hide(restoringFocus: false)
@@ -589,7 +586,8 @@ extension ClipboardPanelController {
         }
     }
 
-    private func closePasteSpecial(pasting: Bool, pastes: Bool) {
+    /// Closes the window, then sends ⌘V, or asks for the access it needs.
+    func close(pasting: Bool, pastes: Bool) {
         let target = previousApp
         hide()
         if pastes { pressCommandV(once: target) } else if pasting { PasteSimulator.requestAccess() }

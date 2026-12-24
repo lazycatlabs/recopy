@@ -44,6 +44,7 @@ struct ClipboardPage: View {
         .ignoresSafeArea()
         .animation(.snappy, value: model.toast)
         .onAppear { searchFocused = true }
+        .onChange(of: model.extracted == nil) { if model.extracted == nil { searchFocused = true } }
         .onChange(of: noteFocused) { model.editsNote = noteFocused }
         .onChange(of: model.editsNote) { if !model.editsNote { searchFocused = true } }
     }

@@ -1250,7 +1250,7 @@ extension ReCopyE2ETests {
 
 // Extract Text, feedback for groups, and hiding what an entry holds.
 extension ReCopyE2ETests {
-    func test24ExtractTextFromAnImageInOneStep() {
+    func test24ExtractTextToCopyAPartOfIt() {
         launch(open: "panel")
         XCTAssertTrue(element("panel.search").waitForExistence(timeout: timeout))
         send("copy:textImage")
@@ -1267,15 +1267,38 @@ extension ReCopyE2ETests {
         screenshot(panel, "66-extract-text-in-actions")
         extract.click()
         // macOS prepares the accurate text model the first time, which takes up to a minute.
-        let read = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            self.clipboard.string(forType: .string)?.contains("Design Workshop") == true
-        }, object: nil)
-        XCTAssertEqual(XCTWaiter.wait(for: [read], timeout: 120), .completed, "The image's text is on the clipboard")
-        XCTAssertTrue(waitUntil { self.element("panel.toast").exists }, "A toast confirms it")
-        XCTAssertTrue(waitUntil { self.row(containing: "Design Workshop").exists }, "The text is its own entry")
-        XCTAssertEqual(clipboard.string(forType: .string)?.contains("RSVP: admin@lazycatlabs.com"), true, "Down to the last line")
+        let text = element("panel.extractedText")
+        XCTAssertTrue(text.waitForExistence(timeout: 120), "The text takes the image's place")
+        let all = text.value as? String
+        XCTAssertEqual(all?.contains("Design Workshop"), true)
+        XCTAssertEqual(all?.contains("RSVP: admin@lazycatlabs.com"), true, "Down to the last line")
+        XCTAssertNil(clipboard.string(forType: .string), "Nothing is copied yet")
         settle()
-        screenshot(panel, "67-extracted-text-entry")
+        screenshot(panel, "67-extracted-text")
+
+        // A part of it: the first word, then the first line.
+        let start = text.coordinate(withNormalizedOffset: .zero)
+        let copy = element("panel.copyExtracted")
+        XCTAssertEqual(copy.label, "Copy All")
+        start.withOffset(CGVector(dx: 12, dy: 8)).doubleClick()
+        XCTAssertTrue(waitUntil { copy.label == "Copy Selection" })
+        settle()
+        screenshot(panel, "76-part-of-the-text-selected")
+        app.typeKey("c", modifierFlags: .command)
+        XCTAssertTrue(waitUntil { self.clipboard.string(forType: .string) == "Design" }, "⌘C copies the selection")
+        start.withOffset(CGVector(dx: 1, dy: 8)).click(forDuration: 0.2, thenDragTo: start.withOffset(CGVector(dx: 300, dy: 8)))
+        copy.click()
+        XCTAssertTrue(waitUntil { self.clipboard.string(forType: .string) == "Design Workshop" }, "So does the button")
+        XCTAssertTrue(waitUntil { self.element("panel.toast").exists }, "A toast confirms it")
+        XCTAssertTrue(waitUntil { self.row(containing: "Design Workshop").exists }, "The part is its own entry")
+        XCTAssertTrue(text.exists, "Still there, to copy another part")
+        settle()
+        screenshot(panel, "77-part-copied")
+
+        // esc goes back to the image, not out of the window.
+        app.typeKey(.escape, modifierFlags: [])
+        XCTAssertTrue(waitUntil { !text.exists })
+        XCTAssertTrue(panel.exists)
     }
 
     func test25GroupsSayWhenTheyAreAdded() {

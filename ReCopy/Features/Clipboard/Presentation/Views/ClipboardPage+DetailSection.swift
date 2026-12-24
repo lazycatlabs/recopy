@@ -24,7 +24,13 @@ extension ClipboardPage {
                         .accessibilityIdentifier("panel.note")
                     VStack(alignment: .leading, spacing: Spacing.xl) {
                         Group {
-                            if masks(item) { hiddenPreview(item) } else { PreviewSection(item: item) }
+                            if masks(item) {
+                                hiddenPreview(item)
+                            } else if let extracted = model.extracted, extracted.item.id == item.id {
+                                ExtractedTextSection(model: model, extracted: extracted)
+                            } else {
+                                PreviewSection(item: item)
+                            }
                         }
                         .frame(maxWidth: .infinity, alignment: .topLeading)
                         .frame(height: Metrics.Detail.previewHeight, alignment: .topLeading)
@@ -36,7 +42,10 @@ extension ClipboardPage {
                 }
                 .padding(Spacing.xxl)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .onChange(of: item.id) { revealedID = nil }
+                .onChange(of: item.id) {
+                    revealedID = nil
+                    model.extracted = nil
+                }
                 .onChange(of: item.isHidden) { revealedID = nil }
             } else {
                 Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)

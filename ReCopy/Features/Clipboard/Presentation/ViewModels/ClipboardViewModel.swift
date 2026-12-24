@@ -25,6 +25,8 @@ final class ClipboardViewModel {
     var textPasteSpecial: TextPasteSpecialModel?
     var mediaPasteSpecial: MediaPasteSpecialModel?
     var showsPasteSpecial: Bool { pasteSpecial != nil || textPasteSpecial != nil || mediaPasteSpecial != nil }
+    /// The text found in the selected image, shown in its place until another entry is selected.
+    var extracted: ExtractedText?
     /// A short confirmation shown at the bottom of the window, e.g. after copying an entry.
     private(set) var toast: String?
     @ObservationIgnored private var toastTask: Task<Void, Never>?
@@ -150,6 +152,7 @@ final class ClipboardViewModel {
         mediaPasteSpecial?.cancel()
         mediaPasteSpecial = nil
         showsQuickPasteKeys = false
+        extracted = nil
         toast = nil
     }
 }
