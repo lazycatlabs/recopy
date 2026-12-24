@@ -278,7 +278,7 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate {
         case .saveToFile: save(item, session: session)
         case .shareQR: share(item, session: session)
         case .pin: session.togglePin(item)
-        case .hide: session.toggleHidden(item)
+        case .hide: session.toggleHidden(item); model.clearToast()
         case .extractText: extractText(item, session: session)
         case .delete:
             model.moveSelection(by: 1, in: session)
@@ -503,16 +503,16 @@ extension ClipboardPanelController {
         hide(restoringFocus: false)
         MacWindows.show(id: "annotate", title: L(.actionAnnotate), size: Metrics.Annotate.windowSize) {
             AnnotationEditorPage(image: image) { [weak self] png, width, height in
-                let saved = session.addImage(png, width: width, height: height, hidden: item.isHidden)
+                let saved = session.addImage(png, width: width, height: height, hidden: session.isHidden(item))
                 MacWindows.close(id: "annotate")
                 // Show the result, so it's clear the annotated copy was saved and is on the clipboard. A moment later:
                 // closing the editor makes ReCopy a menu bar app again, which would take the keyboard from (and so
                 // close) a window opened right now.
                 DispatchQueue.main.asyncAfter(deadline: .now() + Metrics.Annotate.reopenDelay) {
-                    self?.show(selecting: saved?.id, toast: L(.toastAnnotated))
+                    self?.show(selecting: saved?.id, toast: saved == nil ? L(.toastImageCopied) : L(.toastAnnotated))
                 }
             } onCopy: { png, width, height in
-                session.copyImage(png, width: width, height: height, hidden: item.isHidden)
+                session.copyImage(png, width: width, height: height, hidden: session.isHidden(item))
                 MacWindows.close(id: "annotate")
             } onCancel: {
                 MacWindows.close(id: "annotate")

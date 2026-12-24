@@ -25,10 +25,12 @@ struct GroupsSettingsPage: View {
                         .frame(width: Metrics.Settings.groupNameWidth)
                         .focused($editedGroup, equals: group.id)
                         .task {
-                            guard group.id == addedGroup else { return }
+                            let id = group.id
+                            guard id == addedGroup else { return }
                             // Until the new field is in the window, the first field would take the keyboard instead.
-                            try? await Task.sleep(for: Metrics.Settings.newFieldFocusDelay)
-                            editedGroup = group.id
+                            // Cancelled if the group is deleted meanwhile.
+                            guard (try? await Task.sleep(for: Metrics.Settings.newFieldFocusDelay)) != nil else { return }
+                            editedGroup = id
                         }
                         .accessibilityIdentifier("settings.groupName")
                     Button(L(.actionDelete), systemImage: "trash") { session.deleteGroup(group) }

@@ -88,6 +88,7 @@ final class ClipboardSession {
         }
     }
 
+    /// - Returns: the saved entry; nil if the vault can't keep it (already reported).
     @discardableResult
     func record(_ capture: Capture, at date: Date = .now, enrichNow: Bool = true) -> ClipItem? {
         var (item, isNew) = ClipUseCases.record(capture, in: items, device: DeviceInfo.name, now: date)
@@ -95,7 +96,7 @@ final class ClipboardSession {
             guard let path = persist({ try repository.writeBlob(png, name: "\(item.id.uuidString).png") }) else { return nil }
             item.blob = path
         }
-        save(item)
+        guard save(item) else { return nil }
         if isNew, enrichNow { enrich(item, capture: capture) }
         return item
     }
@@ -124,22 +125,19 @@ final class ClipboardSession {
 
     /// Adds an image made in ReCopy (an annotated copy) as a new entry, and puts it on the clipboard.
     /// Works while recording is paused: the user asked for this entry.
+    /// If the vault can't keep it (already reported), it's still copied, so the annotation isn't lost.
     @discardableResult
     func addImage(_ png: Data, width: Int, height: Int, hidden: Bool = false) -> ClipItem? {
         let capture = Capture(content: .image(png: png, width: width, height: height), sourceName: "ReCopy", hidden: hidden)
-        guard let item = record(capture) else { return nil }
-        write(item)
+        let item = record(capture)
+        if let item { write(item) } else { pasteboard.write(.png(png)) }
         copied()
         return item
     }
 
     /// Adds an image made in ReCopy (an annotated copy) as a new entry, puts it on the clipboard and confirms with a toast.
-    /// If the vault can't keep it (already reported), it's still copied, so the annotation isn't lost.
     func copyImage(_ png: Data, width: Int, height: Int, hidden: Bool = false) {
-        if addImage(png, width: width, height: height, hidden: hidden) == nil {
-            pasteboard.write(.png(png))
-            copied()
-        }
+        addImage(png, width: width, height: height, hidden: hidden)
         announce(L(.toastImageCopied))
     }
 
@@ -303,7 +301,7 @@ final class ClipboardSession {
         pasteboard.write(monospaced ? .monospaced(text) : .text(text))
         let source = items.first
         let capture = Capture(content: .text(text), sourceName: source?.sourceName, sourceBundleID: source?.sourceBundleID,
-                              hidden: items.contains(where: \.isHidden))
+                              hidden: items.contains(where: isHidden))
         guard var entry = record(capture) else { return nil }
         if pasting {
             entry = ClipUseCases.markPasted(entry, countsCopy: false)
@@ -368,7 +366,9 @@ final class ClipboardSession {
     }
 
     /// Puts the entry in a group, or takes it out with nil.
-    func setGroup(_ group: UUID?, for item: ClipItem) {
+    /// - Returns: whether the vault kept it; a failure is already reported.
+    @discardableResult
+    func setGroup(_ group: UUID?, for item: ClipItem) -> Bool {
         update(item.id) { $0.groupID = group }
     }
 
@@ -400,8 +400,7 @@ final class ClipboardSession {
     /// Moves the entry like `setGroup`, and says so: the list may be filtered or the row's label out of sight.
     func moveToGroup(_ group: ClipGroup?, _ item: ClipItem) {
         let previous = self.group(of: item)
-        guard group?.id != previous?.id else { return }
-        setGroup(group?.id, for: item)
+        guard group?.id != previous?.id, setGroup(group?.id, for: item) else { return }
         if let group {
             announce(L(.toastAddedToGroup(group.name)))
         } else if let previous {
@@ -415,6 +414,12 @@ final class ClipboardSession {
         return settings.groups.contains {
             $0.id != group.id && $0.name.trimmingCharacters(in: .whitespaces).localizedCaseInsensitiveCompare(name) == .orderedSame
         }
+    }
+
+    /// Whether the entry is hidden now: `item` may be a copy from before the user hid it (text still being read, an
+    /// open annotation editor).
+    func isHidden(_ item: ClipItem) -> Bool {
+        (items.first { $0.id == item.id } ?? item).isHidden
     }
 
     /// Masks what the entry holds in ReCopy's windows and toasts, or shows it again. It still pastes as before.
@@ -454,19 +459,23 @@ final class ClipboardSession {
         for item in ClipUseCases.expired(items, retention: settings.retention) { delete(item) }
     }
 
-    private func update(_ id: UUID, _ change: (inout ClipItem) -> Void) {
-        guard var item = items.first(where: { $0.id == id }) else { return }
+    @discardableResult
+    private func update(_ id: UUID, _ change: (inout ClipItem) -> Void) -> Bool {
+        guard var item = items.first(where: { $0.id == id }) else { return false }
         change(&item)
-        save(item)
+        return save(item)
     }
 
-    private func save(_ item: ClipItem) {
-        guard persist({ try repository.save(item) }) != nil else { return }
+    /// - Returns: whether the vault kept it; a failure is already reported.
+    @discardableResult
+    private func save(_ item: ClipItem) -> Bool {
+        guard persist({ try repository.save(item) }) != nil else { return false }
         if let index = items.firstIndex(where: { $0.id == item.id }) {
             items[index] = item
         } else {
             items.append(item)
         }
+        return true
     }
 
     /// Runs a vault write, reporting a failure to the user instead of throwing.

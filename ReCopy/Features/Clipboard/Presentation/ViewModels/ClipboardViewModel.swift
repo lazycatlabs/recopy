@@ -118,6 +118,14 @@ final class ClipboardViewModel {
         }
     }
 
+    /// Takes away the toast on show, in the window or over the screen: once an entry is hidden, it may still show
+    /// what the entry holds.
+    func clearToast() {
+        toastTask?.cancel()
+        toast = nil
+        ToastPresenter.shared.hide()
+    }
+
     func reset() {
         query = ""
         selectedID = nil

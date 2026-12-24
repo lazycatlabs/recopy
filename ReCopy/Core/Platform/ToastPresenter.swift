@@ -37,6 +37,11 @@ final class ToastPresenter {
         }
     }
 
+    func hide() {
+        hideTask?.cancel()
+        panel?.orderOut(nil)
+    }
+
     private func makePanel() -> NSPanel {
         let panel = NSPanel(contentRect: .zero, styleMask: [.nonactivatingPanel, .borderless], backing: .buffered, defer: false)
         panel.isOpaque = false
