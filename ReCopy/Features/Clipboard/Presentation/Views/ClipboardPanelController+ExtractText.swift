@@ -2,22 +2,16 @@ import Foundation
 
 // Extract Text.
 extension ClipboardPanelController {
-    /// Shows the text in the image in place of the image, to pick what to copy from. A hidden entry's text isn't shown:
-    /// all of it is copied, as a hidden entry.
+    /// Shows the text in the image in place of the image, to pick what to copy from.
     func extractText(_ item: ClipItem, session: ClipboardSession) {
-        model.showsActions = false
         model.click(item.id, in: session)
         model.showToast(L(.pasteSpecialRecognizing))
         Task {
             guard let text = await session.recognizeText(in: item) else { return }
-            if session.isHidden(item) {
-                let entry = session.writeFormatted(text, monospaced: false, for: [item], pasting: false)
-                if let entry { model.reveal(entry.id, in: session) }
-            } else if isVisible, model.selected(in: session)?.id == item.id {
-                // Otherwise the user has moved on.
-                model.clearToast()
-                model.extracted = ExtractedText(item: item, text: text)
-            }
+            // Otherwise the user has moved on, or hidden the image meanwhile.
+            guard isVisible, model.selected(in: session)?.id == item.id, item.isHidden == session.isHidden(item) else { return }
+            model.clearToast()
+            model.extracted = ExtractedText(item: item, text: text)
         }
     }
 

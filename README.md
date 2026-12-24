@@ -28,7 +28,7 @@ Your history lives in a folder you choose, so iCloud Drive, Google Drive or OneD
 | --- | --- |
 | 🔎 **Knows what you copied** | Text, links, e-mail addresses, colours (`#HEX`, `rgb()`, `hsl()`), images and files, each with its own icon. Filter by type or by the day it was first copied. |
 | 🌐 **Link previews** | Links show their site's favicon, page title and preview image. |
-| 🖼️ **Text in images** | Text in copied screenshots is recognised on your Mac, so you can search for it. **Extract Text** shows it in place of the image: select a part or copy it all. |
+| 🖼️ **Text in images** | Text in copied screenshots is recognised on your Mac, so you can search for it. **Extract Text**, under the image, shows it in place of the image: select a part or copy it all. |
 | 📌 **Pin** | Pinned entries stay at the top and are never cleaned up. |
 | 🗓️ **Sections by time** | Pinned, Today, Yesterday, This Week, This Month, then by month. |
 | ℹ️ **Details** | Source app, type, characters and words, image size, how many times it was copied and pasted, and when first and last. |

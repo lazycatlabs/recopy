@@ -8,10 +8,10 @@ nonisolated enum ClipAction: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
+    /// What the Actions and right-click menus list. Extract Text isn't here: its button is under the image itself.
     static func available(for item: ClipItem) -> [ClipAction] {
         var actions: [ClipAction] = Distribution.isAppStore ? [.copy] : [.paste, .copy]
         if item.isConvertibleImage || item.kind == .text || item.convertibleMedia != nil { actions.append(.pasteSpecial) }
-        if item.isConvertibleImage { actions.append(.extractText) }
         switch item.kind {
         case .link: actions.append(.open)
         case .email: actions.append(.composeEmail)

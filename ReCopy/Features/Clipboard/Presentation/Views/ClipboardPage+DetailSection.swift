@@ -6,6 +6,7 @@ extension ClipboardPage {
         @Environment(ClipboardSession.self) private var session
         let model: ClipboardViewModel
         var noteFocused: FocusState<Bool>.Binding
+        let perform: (ClipAction, ClipItem) -> Void
         /// ↩ in the note: back to the search field.
         let onSubmitNote: () -> Void
         /// A hidden entry shown for now, until another one is selected or the window closes.
@@ -28,6 +29,8 @@ extension ClipboardPage {
                                 hiddenPreview(item)
                             } else if let extracted = model.extracted, extracted.item.id == item.id {
                                 ExtractedTextSection(model: model, extracted: extracted)
+                            } else if item.isConvertibleImage {
+                                imagePreview(item)
                             } else {
                                 PreviewSection(item: item)
                             }
@@ -53,6 +56,18 @@ extension ClipboardPage {
         }
 
         private func masks(_ item: ClipItem) -> Bool { item.isHidden && revealedID != item.id }
+
+        /// The image with Extract Text under it, where the extracted text has its own buttons.
+        private func imagePreview(_ item: ClipItem) -> some View {
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                PreviewSection(item: item).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                Button(ClipAction.extractText.title(for: item), systemImage: ClipAction.extractText.symbolName) {
+                    perform(.extractText, item)
+                }
+                .controlSize(.small)
+                .accessibilityIdentifier("panel.extractText")
+            }
+        }
 
         private func hiddenPreview(_ item: ClipItem) -> some View {
             ContentUnavailableView {

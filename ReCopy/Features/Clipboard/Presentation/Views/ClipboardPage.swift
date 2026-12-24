@@ -22,7 +22,7 @@ struct ClipboardPage: View {
             HStack(spacing: 0) {
                 list.frame(width: Metrics.Panel.listWidth)
                 Divider()
-                DetailSection(model: model, noteFocused: $noteFocused) { searchFocused = true }
+                DetailSection(model: model, noteFocused: $noteFocused, perform: perform) { searchFocused = true }
             }
             Divider()
             FooterSection(model: model, perform: perform, performMany: performMany, onDrag: onDrag)

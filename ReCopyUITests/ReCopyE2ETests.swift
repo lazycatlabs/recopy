@@ -1259,12 +1259,10 @@ extension ReCopyE2ETests {
         image.click()
         XCTAssertTrue(waitUntil { !self.element("panel.toast").exists })
         settle()
-        screenshot(panel, "75-image-with-text")
         clipboard.clearContents()
-        panel.typeKey("k", modifierFlags: .command)
-        let extract = element("panel.actionsMenu").buttons["Extract Text"]
-        XCTAssertTrue(extract.waitForExistence(timeout: timeout))
-        screenshot(panel, "66-extract-text-in-actions")
+        let extract = element("panel.extractText")
+        XCTAssertTrue(extract.waitForExistence(timeout: timeout), "The button is under the image")
+        screenshot(panel, "66-extract-text-under-the-image")
         extract.click()
         // macOS prepares the accurate text model the first time, which takes up to a minute.
         let text = element("panel.extractedText")
@@ -1297,8 +1295,16 @@ extension ReCopyE2ETests {
 
         // esc goes back to the image, not out of the window.
         app.typeKey(.escape, modifierFlags: [])
-        XCTAssertTrue(waitUntil { !text.exists })
+        XCTAssertTrue(waitUntil { !text.exists && extract.exists })
         XCTAssertTrue(panel.exists)
+
+        // Only images have the button, and the Actions menu doesn't repeat it.
+        panel.typeKey("k", modifierFlags: .command)
+        XCTAssertTrue(element("panel.actionsMenu").waitForExistence(timeout: timeout))
+        XCTAssertFalse(element("panel.actionsMenu").buttons["Extract Text"].exists)
+        app.typeKey(.escape, modifierFlags: [])
+        row(containing: "#FF8C3C").click()
+        XCTAssertTrue(waitUntil { !extract.exists })
     }
 
     func test25GroupsSayWhenTheyAreAdded() {
