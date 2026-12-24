@@ -1319,8 +1319,13 @@ extension ReCopyE2ETests {
         openSettingsPage("groups", in: settings)
         let names = settings.textFields.matching(identifier: "settings.groupName")
         XCTAssertTrue(waitUntil { names.count == 2 })
+        func shows(_ toast: String) -> Bool {
+            waitUntil { self.app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ OR value == %@", toast, toast)).firstMatch.exists }
+        }
         send("deleteNextGroup")
+        XCTAssertTrue(shows("E2E ready"))
         settings.buttons["settings.addGroup"].click()
+        XCTAssertTrue(shows("E2E deleted"), "Deleted while its name was about to take the keyboard")
         RunLoop.current.run(until: .now.addingTimeInterval(1))
         XCTAssertEqual(names.count, 2, "The new group is gone")
         XCTAssertFalse(element("settings.groupConfirm").exists, "No other name is being edited")

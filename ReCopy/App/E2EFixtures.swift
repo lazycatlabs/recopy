@@ -9,6 +9,8 @@ import SwiftUI
 /// "copy:videoFile", "copy:audioFile", "recordPaste").
 enum E2EFixtures {
     private static var observer: Any?
+    /// Called when the row of a group just added starts waiting to take the keyboard.
+    static var onNewGroupFocusWait: ((ClipGroup) -> Void)?
 
     static func makeContainer() -> AppContainer {
         let root = FileManager.default.temporaryDirectory.appending(path: "recopy-e2e-\(UUID().uuidString)")
@@ -62,7 +64,14 @@ enum E2EFixtures {
                 NSApp.postEvent(event, atStart: false)
             }
         // Deletes the next group added, before its name gets the keyboard: faster than a test can click.
-        case "deleteNextGroup": if let session { Task { await deleteNextGroup(in: session) } }
+        // Toasts tell the test when it's ready and when it's done.
+        case "deleteNextGroup":
+            onNewGroupFocusWait = { group in
+                onNewGroupFocusWait = nil
+                session?.deleteGroup(group)
+                ToastPresenter.shared.show("E2E deleted")
+            }
+            ToastPresenter.shared.show("E2E ready")
         // The shortcut that opens the window, the same way: the installed ReCopy would take a real key press.
         case "shortcut":
             let shortcut = HotKeyStore.shared.binding
@@ -75,14 +84,6 @@ enum E2EFixtures {
             }
         default: Log.clipboard.error("Unknown E2E command \(command, privacy: .public)")
         }
-    }
-
-    private static func deleteNextGroup(in session: ClipboardSession) async {
-        let count = session.settings.groups.count
-        while session.settings.groups.count == count { try? await Task.sleep(for: .milliseconds(5)) }
-        // Long enough for its row to appear.
-        try? await Task.sleep(for: Metrics.Settings.newFieldFocusDelay / 2)
-        if let added = session.settings.groups.last { session.deleteGroup(added) }
     }
 
     /// Paste Count reads 2 today and this month, 3 in all: two pastes now and one 40 days ago.

@@ -31,6 +31,9 @@ struct GroupsSettingsPage: View {
                 .onSubmit { confirm(group.wrappedValue) }
                 .task {
                     guard id == addedGroup else { return }
+                    #if DEBUG
+                    E2EFixtures.onNewGroupFocusWait?(group.wrappedValue)
+                    #endif
                     // Until the new field is in the window, the first field would take the keyboard instead.
                     // Cancelled if the group is deleted meanwhile.
                     guard (try? await Task.sleep(for: Metrics.Settings.newFieldFocusDelay)) != nil else { return }
