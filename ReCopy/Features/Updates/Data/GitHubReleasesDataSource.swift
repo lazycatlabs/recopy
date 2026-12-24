@@ -49,7 +49,7 @@ nonisolated enum GitHubReleasesDataSource {
     /// What the E2E tests see instead of the network: a newer version and the installed one.
     private static let sample = [
         AppRelease(version: "9.9.0", notes: "### New\n\n- **Groups**: put entries in groups and filter by them.\n- Hold ⌘ to see ⌘1…⌘9.",
-                   date: .now, url: releasesPage),
+                   date: .now, url: releasesPage, archive: releasesPage),
         AppRelease(version: "0.1.1", notes: "### Fixed\n\n- Settings opened behind other apps.", date: .now, url: releasesPage),
     ]
     #endif

@@ -6479,6 +6479,57 @@
         }
       }
     },
+    "updateInstall": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update and Relaunch"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perbarui & Buka Ulang"
+          }
+        }
+      }
+    },
+    "updateInstallFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't install the update"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak bisa memasang pembaruan"
+          }
+        }
+      }
+    },
+    "updateInstalling": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading and installing…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mengunduh dan memasang…"
+          }
+        }
+      }
+    },
     "updateUpToDate": {
       "extractionState": "manual",
       "localizations": {
