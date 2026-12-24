@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- One slide per load: carousel.html?slide=1..6&lang=en|id. render.sh turns them into 1080×1350 PNGs. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; }
+  body {
+    font-family: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif;
+    color: #fff;
+    background: linear-gradient(180deg, #FFA15A 0%, #F47A36 55%, #E8622A 100%);
+  }
+  .slide { position: relative; width: 1080px; height: 1350px; padding: 110px 80px 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  h1 { font-size: 84px; line-height: 1.05; font-weight: 800; letter-spacing: -2px; }
+  p.sub { margin-top: 28px; font-size: 36px; line-height: 1.35; font-weight: 500; opacity: .92; max-width: 860px; }
+  .shot { margin-top: 70px; border-radius: 16px; box-shadow: 0 30px 80px rgba(80, 25, 0, .45); display: block; }
+  .footer { position: absolute; left: 80px; right: 80px; bottom: 56px; display: flex; justify-content: space-between; align-items: center; font-size: 28px; font-weight: 600; opacity: .9; }
+  .footer .brand { display: flex; align-items: center; gap: 14px; }
+  .footer img { width: 44px; height: 44px; border-radius: 10px; }
+  .centered { justify-content: center; padding-top: 0; padding-bottom: 120px; }
+  .chips { margin-top: 56px; display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; max-width: 900px; }
+  .chip { background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.35); border-radius: 999px; padding: 16px 32px; font-size: 34px; font-weight: 600; }
+  .key { display: inline-block; background: #fff; color: #E8622A; border-radius: 22px; padding: 10px 34px; font-size: 120px; font-weight: 800; box-shadow: 0 14px 0 rgba(120,40,0,.35); margin-bottom: 50px; }
+  .cover-icon { width: 300px; height: 300px; border-radius: 68px; filter: drop-shadow(0 30px 50px rgba(80,25,0,.4)); }
+  .cover h1 { margin-top: 80px; font-size: 96px; }
+  .pair { position: relative; width: 920px; height: 760px; margin-top: 60px; }
+  .pair .a { position: absolute; left: 0; top: 0; width: 760px; }
+  .pair .b { position: absolute; right: 0; bottom: 0; width: 380px; }
+  .swipe { font-size: 30px; }
+  .cta { margin-top: 70px; background: #fff; color: #E8622A; font-size: 44px; font-weight: 800; padding: 26px 56px; border-radius: 999px; }
+  .url { margin-top: 30px; font-size: 32px; font-weight: 600; opacity: .9; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const T = {
+  en: {
+    tagline: "Clipboard manager for Mac",
+    swipe: "Swipe →",
+    s1: ["Copy once,<br>paste anytime.", "Clipboard manager for Mac"],
+    s2: ["⇧⌘V from anywhere.", "Open your clipboard history in any app, find it, press ↩ to paste."],
+    s3: ["It knows what<br>you copied.", ["Text", "Links", "Colours", "Images", "Files", "Code"]],
+    s4: ["Find anything<br>in seconds.", "Search your history, your own notes, even the text inside screenshots."],
+    s5: ["Mark up, blur,<br>paste it right.", "Pixelate what's private, then reformat code or shrink media with Paste Special."],
+    s6: ["Private & free.", ["No account", "Passwords never recorded", "Syncs via iCloud Drive", "Open source"], "Link in bio", "recopy.lazycatlabs.com"],
+  },
+  id: {
+    tagline: "Clipboard manager untuk Mac",
+    swipe: "Geser →",
+    s1: ["Salin sekali,<br>tempel kapan saja.", "Clipboard manager untuk Mac"],
+    s2: ["⇧⌘V di mana saja.", "Buka riwayat clipboard di app apa pun, cari, tekan ↩ untuk menempel."],
+    s3: ["Tahu apa yang<br>kamu salin.", ["Teks", "Link", "Warna", "Gambar", "File", "Kode"]],
+    s4: ["Cari apa saja<br>dalam hitungan detik.", "Cari riwayat, catatanmu sendiri, bahkan teks di dalam screenshot."],
+    s5: ["Coret, blur,<br>tempel dengan rapi.", "Samarkan yang privat, lalu rapikan kode atau kecilkan media dengan Paste Special."],
+    s6: ["Privat & gratis.", ["Tanpa akun", "Password tidak dicatat", "Sinkron via iCloud Drive", "Open source"], "Link di bio", "recopy.lazycatlabs.com"],
+  },
+};
+const q = new URLSearchParams(location.search);
+const n = +(q.get("slide") || 1), t = T[q.get("lang") || "en"];
+const footer = `<div class="footer"><div class="brand"><img src="assets/icon.png">ReCopy</div><div class="swipe">${n < 6 ? t.swipe : ""} ${n}/6</div></div>`;
+const chips = a => `<div class="chips">${a.map(c => `<span class="chip">${c}</span>`).join("")}</div>`;
+const slides = {
+  1: () => `<div class="slide cover centered"><img class="cover-icon" src="assets/icon.png"><h1>${t.s1[0]}</h1><p class="sub">${t.s1[1]}</p></div>`,
+  2: () => `<div class="slide"><h1>${t.s2[0]}</h1><p class="sub">${t.s2[1]}</p><img class="shot" src="assets/panel.png" style="width:920px"></div>`,
+  3: () => `<div class="slide"><h1>${t.s3[0]}</h1>${chips(t.s3[1])}<img class="shot" src="assets/list.png" style="width:420px;margin-top:50px"></div>`,
+  4: () => `<div class="slide"><h1>${t.s4[0]}</h1><p class="sub">${t.s4[1]}</p><img class="shot" src="assets/search.png" style="width:920px"></div>`,
+  5: () => `<div class="slide"><h1>${t.s5[0]}</h1><p class="sub">${t.s5[1]}</p><div class="pair"><img class="shot a" src="assets/annotate.png" style="margin:0"><img class="shot b" src="assets/paste-special.png" style="margin:0"></div></div>`,
+  6: () => `<div class="slide centered"><span class="key">⇧⌘V</span><h1>${t.s6[0]}</h1>${chips(t.s6[1])}<div class="cta">${t.s6[2]}</div><div class="url">${t.s6[3]}</div></div>`,
+};
+document.getElementById("root").innerHTML = slides[n]() + footer;
+</script>
+</body>
+</html>
