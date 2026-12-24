@@ -297,7 +297,7 @@ final class ReCopyE2ETests: XCTestCase {
         XCTAssertTrue(settings.waitForExistence(timeout: timeout))
         openSettingsPage("updates", in: settings)
         // E2E runs see a sample 9.9.0 release instead of the network.
-        XCTAssertTrue(settings.buttons["settings.updateInstall"].waitForExistence(timeout: timeout), "A newer version can be installed")
+        XCTAssertTrue(settings.buttons["settings.updateDownload"].waitForExistence(timeout: timeout), "A newer version offers Download")
         XCTAssertTrue(element("settings.release.9.9.0").exists, "The changelog lists the new version")
         XCTAssertTrue(element("settings.release.0.1.1").exists, "…and the installed one")
         screenshot(settings, "23-settings-updates-changelog")

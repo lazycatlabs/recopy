@@ -12,26 +12,18 @@ struct UpdatesSettingsPage: View {
 
     @State private var status = Status.checking
     @State private var releases: [AppRelease] = []
-    private let updater = AppUpdater.shared
     private let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
 
     var body: some View {
         SettingsGroup(L(.settingsUpdates), footer: L(.updateBrewHint)) {
             SettingsRow(title, symbol: symbol, subtitle: L(.updateCurrent(current))) {
                 HStack {
-                    if case let .available(release) = status, updater.phase != .installing {
-                        if release.archive != nil, updater.phase == .idle {
-                            Button(L(.updateInstall)) { Task { await updater.install(release) } }
-                                .buttonStyle(.borderedProminent)
-                                .accessibilityIdentifier("settings.updateInstall")
-                        } else {
-                            // Can't install it itself (e.g. no permission to replace the app): download it by hand.
-                            Button(L(.updateDownload)) { NSWorkspace.shared.open(release.url) }
-                                .buttonStyle(.borderedProminent)
-                                .accessibilityIdentifier("settings.updateDownload")
-                        }
+                    if case let .available(release) = status {
+                        Button(L(.updateDownload)) { NSWorkspace.shared.open(release.url) }
+                            .buttonStyle(.borderedProminent)
+                            .accessibilityIdentifier("settings.updateDownload")
                     }
-                    if status == .checking || updater.phase == .installing {
+                    if status == .checking {
                         ProgressView().controlSize(.small)
                     } else {
                         Button(L(.updateCheck)) { Task { await check() } }.accessibilityIdentifier("settings.updateCheck")
@@ -54,12 +46,7 @@ struct UpdatesSettingsPage: View {
     }
 
     private var title: String {
-        switch updater.phase {
-        case .installing: return L(.updateInstalling)
-        case .failed: return L(.updateInstallFailed)
-        case .idle: break
-        }
-        return switch status {
+        switch status {
         case .checking: L(.updateChecking)
         case .upToDate: L(.updateUpToDate)
         case .failed: L(.updateFailed)
@@ -68,12 +55,7 @@ struct UpdatesSettingsPage: View {
     }
 
     private var symbol: String {
-        switch updater.phase {
-        case .installing: return "arrow.down.circle"
-        case .failed: return "exclamationmark.triangle"
-        case .idle: break
-        }
-        return switch status {
+        switch status {
         case .checking: "arrow.triangle.2.circlepath"
         case .upToDate: "checkmark.seal"
         case .failed: "exclamationmark.triangle"
@@ -82,7 +64,6 @@ struct UpdatesSettingsPage: View {
     }
 
     private func check() async {
-        updater.reset()
         status = .checking
         do {
             releases = try await GitHubReleasesDataSource.fetch()

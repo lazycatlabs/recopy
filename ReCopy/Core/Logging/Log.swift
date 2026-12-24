@@ -7,5 +7,4 @@ nonisolated enum Log {
     static let storage = Logger(subsystem: subsystem, category: "Storage")
     static let clipboard = Logger(subsystem: subsystem, category: "Clipboard")
     static let metadata = Logger(subsystem: subsystem, category: "Metadata")
-    static let updates = Logger(subsystem: subsystem, category: "Updates")
 }
