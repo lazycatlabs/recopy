@@ -108,6 +108,10 @@ enum Metrics {
         static let pageAnimation: TimeInterval = 0.35
     }
 
+    enum Tutorial {
+        static let windowSize = CGSize(width: 520, height: 640)
+    }
+
     enum PasteSpecial {
         static let width: CGFloat = 400
         /// Wait this long after the last change before converting again, so dragging the quality slider stays smooth.

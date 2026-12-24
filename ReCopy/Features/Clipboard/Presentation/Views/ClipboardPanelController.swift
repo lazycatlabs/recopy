@@ -18,6 +18,8 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate {
     private var dragStart: (mouse: NSPoint, origin: NSPoint)?
     /// Opens Settings and the annotation editor, which live in ordinary windows.
     var showSettings: () -> Void = {}
+    /// Called each time the clipboard window opens; the tutorial waits for it.
+    var onShow: (() -> Void)?
 
     init(container: AppContainer) {
         self.container = container
@@ -78,6 +80,7 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate {
         panel.makeKeyAndOrderFront(nil)
         panel.invalidateShadow()
         installKeyMonitor()
+        onShow?()
     }
 
     /// - Parameter restoringFocus: give the keyboard back to the app the user was in. Off when another

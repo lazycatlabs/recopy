@@ -4794,6 +4794,57 @@
         }
       }
     },
+    "settingsTutorial": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutorial"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutorial"
+          }
+        }
+      }
+    },
+    "settingsTutorialStart": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Tutorial"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mulai Tutorial"
+          }
+        }
+      }
+    },
+    "settingsTutorialSubtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Practice copying, opening your history and pasting."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latihan menyalin, membuka riwayat, dan menempel."
+          }
+        }
+      }
+    },
     "settingsUniversalClipboard": {
       "extractionState": "manual",
       "localizations": {
@@ -6339,6 +6390,261 @@
           "stringUnit": {
             "state": "translated",
             "value": "Segitiga"
+          }
+        }
+      }
+    },
+    "tutorialCopy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select the text below and press ⌘C, or copy anything in another app."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pilih teks di bawah lalu tekan ⌘C, atau salin apa saja di aplikasi lain."
+          }
+        }
+      }
+    },
+    "tutorialCopyTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy something"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salin sesuatu"
+          }
+        }
+      }
+    },
+    "tutorialDone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That's it! Try these next:"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selesai! Berikutnya, coba ini:"
+          }
+        }
+      }
+    },
+    "tutorialOpen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press this shortcut. It works in every app."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tekan pintasan ini. Berfungsi di semua aplikasi."
+          }
+        }
+      }
+    },
+    "tutorialOpenTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open your history"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka riwayat Anda"
+          }
+        }
+      }
+    },
+    "tutorialPanelHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press %@ to use the selected entry"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tekan %@ untuk memakai entri terpilih"
+          }
+        }
+      }
+    },
+    "tutorialPaste": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the clipboard window, press %@ to paste the selected entry here."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di jendela clipboard, tekan %@ untuk menempelkan entri terpilih di sini."
+          }
+        }
+      }
+    },
+    "tutorialPasteAccess": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the clipboard window, press %@. macOS asks for Accessibility access, so ReCopy can paste for you. Until you allow it, press ⌘V here."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di jendela clipboard, tekan %@. macOS meminta akses Aksesibilitas agar ReCopy bisa menempelkan untuk Anda. Sebelum diizinkan, tekan ⌘V di sini."
+          }
+        }
+      }
+    },
+    "tutorialPasteCopies": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the clipboard window, press %@ to copy the selected entry, then press ⌘V here."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di jendela clipboard, tekan %@ untuk menyalin entri terpilih, lalu tekan ⌘V di sini."
+          }
+        }
+      }
+    },
+    "tutorialPasteField": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste here"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempel di sini"
+          }
+        }
+      }
+    },
+    "tutorialPasteTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste it"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempelkan"
+          }
+        }
+      }
+    },
+    "tutorialResume": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording is paused. Resume"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perekaman dijeda. Lanjutkan"
+          }
+        }
+      }
+    },
+    "tutorialSample": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ReCopy remembers everything I copy."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ReCopy mengingat semua yang saya salin."
+          }
+        }
+      }
+    },
+    "tutorialSubtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Three steps, about a minute."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiga langkah, sekitar satu menit."
+          }
+        }
+      }
+    },
+    "tutorialTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try ReCopy"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coba ReCopy"
           }
         }
       }
