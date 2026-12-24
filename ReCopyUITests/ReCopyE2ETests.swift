@@ -234,21 +234,18 @@ final class ReCopyE2ETests: XCTestCase {
         let all = rows()
 
         // Filter by the "Work" group: only its two entries are left.
-        element("panel.groupFilter").click()
-        app.menuItems["Work"].click()
+        openMenu(element("panel.groupFilter"), showing: "Work").click()
         XCTAssertEqual(element("panel.groupFilter").title, "Work")
         XCTAssertTrue(waitUntil { rows() < all })
         XCTAssertTrue(panel.staticTexts["Work"].exists, "Entries show their group")
         screenshot(panel, "16-groups-filtered-by-work")
 
         // Back to all, then put the selected entry in "Design" from Actions (⌘K).
-        element("panel.groupFilter").click()
-        app.menuItems["All Groups"].click()
+        openMenu(element("panel.groupFilter"), showing: "All Groups").click()
         panel.typeKey("k", modifierFlags: .command)
         XCTAssertTrue(element("panel.actionsGroup").waitForExistence(timeout: timeout))
         screenshot(panel, "17-groups-in-actions-menu")
-        element("panel.actionsGroup").click()
-        app.menuItems["Design"].click()
+        openMenu(element("panel.actionsGroup"), showing: "Design").click()
         XCTAssertTrue(waitUntil { self.panel.staticTexts["Design"].exists }, "The entry is now in Design")
         screenshot(panel, "18-entry-added-to-design")
     }
@@ -320,8 +317,7 @@ final class ReCopyE2ETests: XCTestCase {
         // Only colours: the two sample colours match.
         let type = settings.popUpButtons["settings.cleanupType"]
         reveal(type, in: settings)
-        type.click()
-        app.menuItems["Color"].click()
+        openMenu(type, showing: "Color").click()
         let matches = element("settings.cleanupMatches")
         reveal(matches, in: settings)
         XCTAssertTrue(settings.staticTexts["2 entries match"].waitForExistence(timeout: timeout), "Two colours match")
@@ -413,9 +409,9 @@ final class ReCopyE2ETests: XCTestCase {
         note.typeText("brand blue")
         panel.typeKey(.escape, modifierFlags: [])
 
-        element("panel.filter").click()
+        let withNote = openMenu(element("panel.filter"), showing: "With a Note")
         screenshot(panel, "64-type-filter-with-a-note-option")
-        app.menuItems["With a Note"].click()
+        withNote.click()
         XCTAssertTrue(waitUntil { rows.count == 1 }, "Only the noted entry: \(rows.count)")
         XCTAssertTrue(text(of: element("panel.filter")).contains("With a Note"))
         XCTAssertTrue(row(containing: "hsl(211").exists, "The noted entry is shown")
@@ -437,7 +433,7 @@ final class ReCopyE2ETests: XCTestCase {
         // The shortcut page lights its key caps when the shortcut is pressed.
         element("onboarding.next").click()
         XCTAssertTrue(element("onboarding.page.shortcut").waitForExistence(timeout: timeout))
-        welcome.typeKey("v", modifierFlags: [.command, .shift])
+        send("shortcut")
         XCTAssertTrue(element("onboarding.shortcutDone").waitForExistence(timeout: timeout), "Trying the shortcut is confirmed")
         screenshot(welcome, "30-onboarding-shortcut-tried")
 
@@ -668,8 +664,7 @@ final class ReCopyE2ETests: XCTestCase {
         screenshot(panel, "46-code-badges-in-list")
 
         // Code: the pinned brew command, the Swift snippet and the JSON, but not the other text.
-        element("panel.filter").click()
-        app.menuItems["Code"].click()
+        openMenu(element("panel.filter"), showing: "Code").click()
         XCTAssertTrue(waitUntil { rows.count == 3 }, "Only code entries: \(rows.count)")
         XCTAssertTrue(text(of: element("panel.filter")).contains("Code"))
         screenshot(panel, "47-code-filter")
@@ -805,8 +800,7 @@ final class ReCopyE2ETests: XCTestCase {
         send("panel")
         XCTAssertTrue(element("panel.search").waitForExistence(timeout: timeout))
         // Only images: the sample chart and the one just copied.
-        element("panel.filter").click()
-        app.menuItems["Image"].click()
+        openMenu(element("panel.filter"), showing: "Image").click()
         let rows = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'row'"))
         XCTAssertTrue(waitUntil { rows.count == 2 })
         rows.element(boundBy: 0).click()
@@ -975,6 +969,20 @@ final class ReCopyE2ETests: XCTestCase {
     /// A button's or text's visible text, whichever XCUITest fills in.
     private func text(of element: XCUIElement) -> String {
         [element.title, element.label, element.value as? String ?? ""].first { !$0.isEmpty } ?? ""
+    }
+
+    /// Opens a menu and returns one of its items once the menu stays open. Xcode's "Automation Running" overlay quits a
+    /// few seconds into a test, and that moves the focus and closes any open menu.
+    private func openMenu(_ button: XCUIElement, showing title: String) -> XCUIElement {
+        let item = app.menuItems[title]
+        for _ in 0..<3 {
+            button.click()
+            guard item.waitForExistence(timeout: 2) else { continue }
+            RunLoop.current.run(until: .now.addingTimeInterval(0.5))
+            if item.exists { return item }
+        }
+        XCTFail("The menu with “\(title)” doesn't stay open")
+        return item
     }
 
     private func waitUntil(_ condition: @escaping () -> Bool) -> Bool {
@@ -1262,8 +1270,7 @@ extension ReCopyE2ETests {
         XCTAssertTrue(element("panel.search").waitForExistence(timeout: timeout))
         panel.typeKey("k", modifierFlags: .command)
         XCTAssertTrue(element("panel.actionsGroup").waitForExistence(timeout: timeout))
-        element("panel.actionsGroup").click()
-        app.menuItems["Design"].click()
+        openMenu(element("panel.actionsGroup"), showing: "Design").click()
         let toast = element("panel.toast")
         XCTAssertTrue(toast.waitForExistence(timeout: timeout), "A toast says the entry was added")
         screenshot(panel, "68-toast-added-to-group")

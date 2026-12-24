@@ -61,6 +61,16 @@ enum E2EFixtures {
                                             isARepeat: false, keyCode: 55) {
                 NSApp.postEvent(event, atStart: false)
             }
+        // The shortcut that opens the window, the same way: the installed ReCopy would take a real key press.
+        case "shortcut":
+            let shortcut = HotKeyStore.shared.binding
+            let flags = NSEvent.ModifierFlags(rawValue: shortcut.modifiers)
+            if let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0,
+                                            windowNumber: NSApp.keyWindow?.windowNumber ?? 0, context: nil,
+                                            characters: shortcut.characters, charactersIgnoringModifiers: shortcut.characters,
+                                            isARepeat: false, keyCode: shortcut.keyCode) {
+                NSApp.postEvent(event, atStart: false)
+            }
         default: Log.clipboard.error("Unknown E2E command \(command, privacy: .public)")
         }
     }
