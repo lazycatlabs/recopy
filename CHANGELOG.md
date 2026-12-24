@@ -3,6 +3,27 @@
 What changed in each version of ReCopy (called Copaste before). The newest version is first. Each version's section is also the text for
 its GitHub release (tag `vX.Y.Z`).
 
+## 0.18.0 — 2026-12-24
+
+### New
+
+- **Extract Text from an image.** Select an image and click Extract Text under it. The text takes the image's place:
+  select a part and press ⌘C, or copy it all. What you copy becomes its own entry. Press esc to see the image again.
+- **Hide Content.** Pick it in Actions (⌘K) to mask an entry in the list, its details and toasts. It still copies and
+  pastes, and Show for Now reveals it for a moment. Search finds it by its note or the app it came from. This only
+  hides it on screen: the content stays readable in your vault folder.
+
+### Changed
+
+- **Adding a group is clearer.** The new group's name is ready to type, and ↩ adds it. A message tells you when the
+  group was added, and when another group already has that name.
+- **Moving an entry in or out of a group says so** with a toast.
+
+### Fixed
+
+- The first click after picking an action in the Actions menu is no longer lost.
+- An annotated image now shows up in the list even when a filter would keep it out.
+
 ## 0.17.0 — 2026-12-12
 
 ### New
