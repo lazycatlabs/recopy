@@ -9,6 +9,8 @@ final class ToastPresenter {
     /// Whether toasts appear next to the pointer; set by the app delegate from the settings.
     var followsPointer: () -> Bool = { false }
 
+    var isVisible: Bool { panel?.isVisible == true }
+
     private var panel: NSPanel?
     private var hideTask: Task<Void, Never>?
 

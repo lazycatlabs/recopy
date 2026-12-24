@@ -65,13 +65,24 @@ struct HiddenEntryTests {
         #expect(session.writeFormatted("SECRET", monospaced: false, for: [before], pasting: false)?.isHidden == true)
     }
 
-    /// Hiding an entry takes away a toast that may still show what it holds.
-    @Test func aToastCanBeTakenAway() {
-        let model = ClipboardViewModel()
-        model.showToast("Copied secret")
-        #expect(model.toast != nil)
-        model.clearToast()
-        #expect(model.toast == nil)
+    /// Hide Content takes away a toast that may still show what the entry holds, in the window and over the screen.
+    @Test func hidingAnEntryTakesAwayToasts() throws {
+        let (_, board, root) = makeSession()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let container = AppContainer(vaults: TemporaryVault()) { SystemPasteboard(pasteboard: board) }
+        container.open(root)
+        let session = try #require(container.session)
+        session.handle(Capture(content: .text("secret")))
+        let item = try #require(session.items.first)
+        let controller = ClipboardPanelController(container: container)
+        controller.showToast("“secret” copied")
+        ToastPresenter.shared.show("“secret” copied")
+        #expect(controller.model.toast != nil && ToastPresenter.shared.isVisible)
+
+        controller.perform(.hide, on: item)
+        #expect(session.isHidden(item))
+        #expect(controller.model.toast == nil)
+        #expect(!ToastPresenter.shared.isVisible)
     }
 
     @Test func aFailedSaveIsNotConfirmed() throws {
@@ -137,4 +148,11 @@ private nonisolated struct FailingClipRepository: ClipRepository {
     func saveSettings(_ settings: AppSettings) throws { throw CocoaError(.userCancelled) }
     func size(of items: [ClipItem]) -> Int64 { 0 }
     func totalSize() -> Int64 { 0 }
+}
+
+/// A vault folder that isn't remembered anywhere.
+private final class TemporaryVault: VaultRepository {
+    func resolveVault() -> URL? { nil }
+    func prepare(_ url: URL) throws { try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true) }
+    func forget() {}
 }

@@ -985,6 +985,10 @@ final class ReCopyE2ETests: XCTestCase {
         return item
     }
 
+    /// Lets an animation end before a screenshot.
+    private func settle() { RunLoop.current.run(until: .now.addingTimeInterval(0.4)) }
+
+    /// Checks right away and often, unlike `waitForExistence`, which first looks after a second: a toast may be gone by then.
     private func waitUntil(_ condition: @escaping () -> Bool) -> Bool {
         let deadline = Date.now.addingTimeInterval(timeout)
         while Date.now < deadline {
@@ -1260,8 +1264,9 @@ extension ReCopyE2ETests {
             self.clipboard.string(forType: .string)?.contains("Revenue") == true
         }, object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [read], timeout: 120), .completed, "The image's text is on the clipboard")
-        XCTAssertTrue(element("panel.toast").waitForExistence(timeout: timeout), "A toast confirms it")
+        XCTAssertTrue(waitUntil { self.element("panel.toast").exists }, "A toast confirms it")
         XCTAssertTrue(row(containing: "Revenue").waitForExistence(timeout: timeout), "The text is its own entry")
+        settle()
         screenshot(panel, "67-extracted-text-entry")
     }
 
@@ -1272,7 +1277,8 @@ extension ReCopyE2ETests {
         XCTAssertTrue(element("panel.actionsGroup").waitForExistence(timeout: timeout))
         openMenu(element("panel.actionsGroup"), showing: "Design").click()
         let toast = element("panel.toast")
-        XCTAssertTrue(toast.waitForExistence(timeout: timeout), "A toast says the entry was added")
+        XCTAssertTrue(waitUntil { toast.exists }, "A toast says the entry was added")
+        settle()
         screenshot(panel, "68-toast-added-to-group")
         send("hide")
 
@@ -1291,6 +1297,35 @@ extension ReCopyE2ETests {
         XCTAssertTrue(waitUntil { added.value as? String == "Work" }, "Typing names the new group")
         XCTAssertTrue(settings.staticTexts["Another group has this name"].waitForExistence(timeout: timeout))
         screenshot(settings, "70-group-name-taken")
+
+        // ↩ adds the group: the hint says so, and a toast confirms it.
+        app.typeText("shop")
+        XCTAssertTrue(settings.staticTexts["Press ↩ to add the group"].waitForExistence(timeout: timeout))
+        XCTAssertTrue(element("settings.groupConfirm").exists, "The field shows the ↩ key")
+        screenshot(settings, "74-group-press-return-to-add")
+        app.typeKey(.return, modifierFlags: [])
+        let confirmation = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS 'Group “Workshop” added' OR value CONTAINS 'Group “Workshop” added'")).firstMatch
+        XCTAssertTrue(waitUntil { confirmation.exists }, "A toast says the group was added")
+        XCTAssertTrue(waitUntil { !self.element("settings.groupConfirm").exists }, "The name is done")
+        XCTAssertEqual(added.value as? String, "Workshop")
+    }
+
+    /// Deleting a group right after it's added used to crash ReCopy, which was about to select its name.
+    func test25bDeletingAGroupRightAfterAddingIt() {
+        launch(open: "settings")
+        let settings = app.windows["settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: timeout))
+        openSettingsPage("groups", in: settings)
+        let names = settings.textFields.matching(identifier: "settings.groupName")
+        XCTAssertTrue(waitUntil { names.count == 2 })
+        send("deleteNextGroup")
+        settings.buttons["settings.addGroup"].click()
+        RunLoop.current.run(until: .now.addingTimeInterval(1))
+        XCTAssertEqual(names.count, 2, "The new group is gone")
+        XCTAssertFalse(element("settings.groupConfirm").exists, "No other name is being edited")
+        XCTAssertEqual(names.element(boundBy: 0).value as? String, "Work")
+        XCTAssertEqual(names.element(boundBy: 1).value as? String, "Design")
     }
 
     func test26HidingAnEntryMasksIt() {
@@ -1321,6 +1356,8 @@ extension ReCopyE2ETests {
 
         // Selecting another entry masks it again.
         row(containing: "#FF8C3C").click()
+        // Not so soon that the two clicks count as a double-click, which copies and closes the window.
+        RunLoop.current.run(until: .now.addingTimeInterval(2 * NSEvent.doubleClickInterval))
         row(containing: "Email ••••").click()
         XCTAssertTrue(element("panel.reveal").waitForExistence(timeout: timeout), "Masked again")
 

@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 /// Shows and hides the clipboard window, handles its keyboard shortcuts and performs the entry actions.
 final class ClipboardPanelController: NSObject, NSWindowDelegate {
     private let container: AppContainer
-    private let model = ClipboardViewModel()
+    let model = ClipboardViewModel()
     private var panel: FloatingPanel?
     /// Paste Special's options, opened at the pointer in place of the clipboard window.
     private var specialPanel: FloatingPanel?
