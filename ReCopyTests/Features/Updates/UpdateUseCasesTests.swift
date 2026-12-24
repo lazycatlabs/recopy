@@ -29,4 +29,16 @@ struct UpdateUseCasesTests {
         #expect(releases.map(\.version) == ["0.2.0", "0.1.0"])
         #expect(releases.map(\.archive) == [URL(string: "https://example.com/a.zip"), nil])
     }
+
+    /// Both are validly signed by Apple, but Calculator is not TextEdit: another app must never be installed.
+    @Test func refusesAnotherAppOrVersion() {
+        let calculator = URL(filePath: "/System/Applications/Calculator.app")
+        let textEdit = URL(filePath: "/System/Applications/TextEdit.app")
+        #expect(throws: UpdateInstaller.Failure.untrusted) {
+            try UpdateInstaller.verify(calculator, version: "1.0", replacing: textEdit)
+        }
+        #expect(throws: UpdateInstaller.Failure.wrongVersion) {
+            try UpdateInstaller.verify(textEdit, version: "0.0.0", replacing: textEdit)
+        }
+    }
 }
