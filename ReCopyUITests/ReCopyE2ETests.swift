@@ -1057,6 +1057,9 @@ extension ReCopyE2ETests {
         settle()
         screenshot(tutorial, "81-tutorial-open")
 
+        // From another app: the entry still goes to the tutorial, not back there.
+        finder.activate()
+        XCTAssertTrue(finder.wait(for: .runningForeground, timeout: timeout))
         send("panel")
         XCTAssertTrue(waitUntil { self.element("panel.toast").exists }, "The clipboard window says what to press")
         XCTAssertTrue(row(containing: sample).exists, "The copy is in the history")

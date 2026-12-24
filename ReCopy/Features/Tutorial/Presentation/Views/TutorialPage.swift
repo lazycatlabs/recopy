@@ -3,11 +3,10 @@ import SwiftUI
 /// A hands-on tour of ReCopy: copy something, open the history, paste from it. Shown once after the first install, and
 /// again from Settings › General.
 struct TutorialPage: View {
-    let session: ClipboardSession
+    /// Its session is read each time, so the tutorial follows a change of vault.
+    let container: AppContainer
     let model: TutorialModel
     let onFinish: () -> Void
-    @State private var pasted = ""
-    @FocusState private var fieldFocused: Bool
 
     var body: some View {
         VStack(spacing: 0) {
@@ -31,15 +30,6 @@ struct TutorialPage: View {
             footer.padding(.horizontal, Spacing.hero).padding(.vertical, Spacing.xxl)
         }
         .animation(.snappy, value: model.step)
-        .onChange(of: ClipUseCases.latest(session.items)?.lastCopied ?? .distantPast) { old, new in
-            // Earlier when the latest entry was deleted.
-            if new > old { model.copied() }
-        }
-        .onChange(of: pasted) { old, new in model.fieldChanged(from: old, to: new) }
-        // So the paste lands in the field once the clipboard window closes and this one has the keyboard again.
-        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
-            if model.step == .paste { fieldFocused = true }
-        }
     }
 
     private var copyStep: some View {
@@ -50,7 +40,7 @@ struct TutorialPage: View {
                 .padding(Spacing.lg)
                 .card()
                 .accessibilityIdentifier("tutorial.sample")
-            if session.isPaused {
+            if let session = container.session, session.isPaused {
                 Button(L(.tutorialResume)) { session.isPaused = false }.accessibilityIdentifier("tutorial.resume")
             }
         }
@@ -64,18 +54,14 @@ struct TutorialPage: View {
 
     private var pasteStep: some View {
         StepItem(step: .paste, current: model.step, title: L(.tutorialPasteTitle), message: pasteMessage) {
-            TextField(L(.tutorialPasteField), text: $pasted)
-                .textFieldStyle(.roundedBorder)
-                .focused($fieldFocused)
-                .disabled(model.step < .paste)
-                .accessibilityIdentifier("tutorial.field")
+            PasteField(placeholder: L(.tutorialPasteField), isEnabled: model.step >= .paste, onPaste: model.pasted)
         }
     }
 
     /// ReCopy pastes by itself only with Accessibility access, which a new install doesn't have yet.
     private var pasteMessage: String {
         let key = HotKeyStore.shared[.paste].displayText
-        guard session.settings.pastesDirectly, PasteSimulator.isAvailable else { return L(.tutorialPasteCopies(key)) }
+        guard container.session?.settings.pastesDirectly == true, PasteSimulator.isAvailable else { return L(.tutorialPasteCopies(key)) }
         return PasteSimulator.isTrusted ? L(.tutorialPaste(key)) : L(.tutorialPasteAccess(key))
     }
 

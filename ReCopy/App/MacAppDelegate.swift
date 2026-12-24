@@ -92,18 +92,26 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func showTutorial() {
-        guard let session = container.session else { return }
+        guard container.session != nil else { return }
         Tutorial.isSeen = true
         let model = TutorialModel()
         MacWindows.show(id: "tutorial", title: L(.settingsTutorial), size: Metrics.Tutorial.windowSize,
-                        onClose: { [weak self] in self?.panel.onShow = nil }, content: {
-            TutorialPage(session: session, model: model) { MacWindows.close(id: "tutorial") }
+                        onClose: { [weak self] in
+                            self?.panel.onShow = nil
+                            self?.container.onCapture = nil
+                        }, content: { [container] in
+            TutorialPage(container: container, model: model) { MacWindows.close(id: "tutorial") }
         })
         // After `show`, which ends a tutorial that was already open.
+        container.onCapture = { model.copied() }
         panel.onShow = { [weak self] in
             model.openedHistory()
+            guard model.step == .paste else { return }
+            // Opened from another app or not, the entry goes to the practice field.
+            self?.panel.previousApp = nil
+            MacWindows.orderFront(id: "tutorial")
             // The clipboard window covers the tutorial, so it says what to do next.
-            if model.step == .paste { self?.panel.showToast(L(.tutorialPanelHint(HotKeyStore.shared[.paste].displayText))) }
+            self?.panel.showToast(L(.tutorialPanelHint(HotKeyStore.shared[.paste].displayText)))
         }
     }
 }

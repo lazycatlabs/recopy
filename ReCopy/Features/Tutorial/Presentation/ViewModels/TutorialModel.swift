@@ -25,7 +25,7 @@ nonisolated enum TutorialStep: Int, Comparable, Sendable {
 final class TutorialModel {
     private(set) var step = TutorialStep.copy
 
-    /// Something was added to the history.
+    /// A copy was recorded, even of something already in the history.
     func copied() {
         if step == .copy { step = .open }
     }
@@ -35,9 +35,8 @@ final class TutorialModel {
         if step == .open { step = .paste }
     }
 
-    /// The practice field's text changed.
-    func fieldChanged(from old: String, to new: String) {
-        // ponytail: a paste is told from typing by adding several characters at once, so a one-character paste isn't seen.
-        if step == .paste, new.count > old.count + 1 { step = .done }
+    /// Something was pasted into the practice field.
+    func pasted() {
+        if step == .paste { step = .done }
     }
 }

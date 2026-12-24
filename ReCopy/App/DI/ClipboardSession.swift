@@ -22,6 +22,8 @@ final class ClipboardSession {
     var errorMessage: String?
     /// Receives "“…” copied" / "“…” pasted" confirmations when toasts are on; the app decides where to show them.
     @ObservationIgnored var onToast: ((String) -> Void)?
+    /// Called for each copy recorded, including one already in the history.
+    @ObservationIgnored var onCapture: (() -> Void)?
     /// The code language of text entries, by content hash, so each text is looked at once.
     @ObservationIgnored private var languages: [String: CodeLanguage?] = [:]
     @ObservationIgnored private var languageNames: [String: String] = [:]
@@ -71,6 +73,7 @@ final class ClipboardSession {
         guard !isPaused else { return }
         if let bundleID = capture.sourceBundleID, settings.ignoredApps.contains(where: { $0.bundleID == bundleID }) { return }
         guard let item = record(capture) else { return }
+        onCapture?()
         copied()
         announce(L(.toastCopied(toastTitle(item))))
     }

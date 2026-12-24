@@ -45,9 +45,8 @@ enum E2EFixtures {
         case "vaultPicked": delegate.finishWelcome()
         // ⌘V in ReCopy's own window, from the private clipboard: a real one would paste what the user copied.
         case "paste":
-            let text = NSPasteboard(name: NSPasteboard.Name(E2EMode.defaultsSuite)).string(forType: .string) ?? ""
             let editor = NSApp.keyWindow?.firstResponder as? NSTextView
-            editor?.insertText(text, replacementRange: editor?.selectedRange() ?? NSRange())
+            _ = editor?.readSelection(from: NSPasteboard(name: NSPasteboard.Name(E2EMode.defaultsSuite)))
         case "annotate": if let image { delegate.panel.perform(.annotate, on: image) }
         case "hide": delegate.panel.hide()
         case "toast": delegate.panel.showToast("Copied")
