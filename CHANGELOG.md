@@ -3,6 +3,18 @@
 What changed in each version of ReCopy (called Copaste before). The newest version is first. Each version's section is also the text for
 its GitHub release (tag `vX.Y.Z`).
 
+## 0.20.0 — 2026-12-25
+
+### New
+
+- **A tutorial to try ReCopy.** After you pick your vault folder for the first time, three short steps let you copy
+  something, open your history and paste it. Skip it at any step. Start it again whenever you like in Settings ›
+  General › Start Tutorial.
+
+### Fixed
+
+- **Changing the vault folder** always stops recording into the old one.
+
 ## 0.19.0 — 2026-12-25
 
 ### New
