@@ -5,7 +5,6 @@ import SwiftUI
 /// keyboard whenever its window gets it, so a paste lands in it once the clipboard window closes.
 struct PasteField: NSViewRepresentable {
     let placeholder: String
-    let isEnabled: Bool
     let onPaste: () -> Void
 
     func makeNSView(context: Context) -> NSTextField {
@@ -16,7 +15,7 @@ struct PasteField: NSViewRepresentable {
     }
 
     func updateNSView(_ field: NSTextField, context: Context) {
-        field.isEnabled = isEnabled
+        field.isEnabled = context.environment.isEnabled
         field.font = .systemFont(ofSize: NSFont.systemFontSize * TextScale.shared.factor)
         (field.cell as? PasteFieldCell)?.editor.onPaste = onPaste
     }

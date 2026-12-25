@@ -54,7 +54,8 @@ struct TutorialPage: View {
 
     private var pasteStep: some View {
         StepItem(step: .paste, current: model.step, title: L(.tutorialPasteTitle), message: pasteMessage) {
-            PasteField(placeholder: L(.tutorialPasteField), isEnabled: model.step >= .paste, onPaste: model.pasted)
+            PasteField(placeholder: L(.tutorialPasteField), onPaste: model.pasted)
+                .disabled(model.step < .paste)
         }
     }
 
