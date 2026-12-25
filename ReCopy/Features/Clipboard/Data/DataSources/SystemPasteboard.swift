@@ -47,6 +47,13 @@ final class SystemPasteboard {
         timer?.tolerance = Metrics.Clipboard.pollTolerance
     }
 
+    /// For good: nothing is captured any more, not even by `checkNow` or a download under way.
+    func stopMonitoring() {
+        timer?.invalidate()
+        timer = nil
+        onCapture = nil
+    }
+
     /// Records a copy made since the last check right away, instead of on the next tick (which macOS may delay while
     /// ReCopy is in the background). For when the history must be current, e.g. as a window opens.
     func checkNow() {

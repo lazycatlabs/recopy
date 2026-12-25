@@ -251,6 +251,43 @@ S = {
     "onboardingNotes": ("Notes", "Catatan"),
     "onboardingCredit": ("by Lazycatlabs", "oleh Lazycatlabs"),
 
+    # Tutorial
+    "tutorialTitle": ("Try ReCopy", "Coba ReCopy"),
+    "tutorialSubtitle": ("Three steps, about a minute.", "Tiga langkah, sekitar satu menit."),
+    "tutorialCopyTitle": ("Copy something", "Salin sesuatu"),
+    "tutorialCopy": (
+        "Select the text below and press ⌘C, or copy anything in another app.",
+        "Pilih teks di bawah lalu tekan ⌘C, atau salin apa saja di aplikasi lain.",
+    ),
+    "tutorialSample": ("ReCopy remembers everything I copy.", "ReCopy mengingat semua yang saya salin."),
+    "tutorialResume": ("Recording is paused. Resume", "Perekaman dijeda. Lanjutkan"),
+    "tutorialOpenTitle": ("Open your history", "Buka riwayat Anda"),
+    "tutorialOpen": ("Press this shortcut. It works in every app.", "Tekan pintasan ini. Berfungsi di semua aplikasi."),
+    "tutorialPasteTitle": ("Paste it", "Tempelkan"),
+    "tutorialPaste": (
+        "In the clipboard window, press %@ to paste the selected entry here.",
+        "Di jendela clipboard, tekan %@ untuk menempelkan entri terpilih di sini.",
+    ),
+    "tutorialPasteAccess": (
+        "In the clipboard window, press %@. macOS asks for Accessibility access, so ReCopy can paste for you. "
+        "Until you allow it, press ⌘V here.",
+        "Di jendela clipboard, tekan %@. macOS meminta akses Aksesibilitas agar ReCopy bisa menempelkan untuk Anda. "
+        "Sebelum diizinkan, tekan ⌘V di sini.",
+    ),
+    "tutorialPasteCopies": (
+        "In the clipboard window, press %@ to copy the selected entry, then press ⌘V here.",
+        "Di jendela clipboard, tekan %@ untuk menyalin entri terpilih, lalu tekan ⌘V di sini.",
+    ),
+    "tutorialPasteField": ("Paste here", "Tempel di sini"),
+    "tutorialPanelHint": ("Press %@ to use the selected entry", "Tekan %@ untuk memakai entri terpilih"),
+    "tutorialDone": ("That's it! Try these next:", "Selesai! Berikutnya, coba ini:"),
+    "settingsTutorial": ("Tutorial", "Tutorial"),
+    "settingsTutorialSubtitle": (
+        "Practice copying, opening your history and pasting.",
+        "Latihan menyalin, membuka riwayat, dan menempel.",
+    ),
+    "settingsTutorialStart": ("Start Tutorial", "Mulai Tutorial"),
+
     # Vault
     "vaultIntro": (
         "Choose a folder for your clipboard history. Pick one inside iCloud Drive, Google Drive or OneDrive to share it between your devices.",

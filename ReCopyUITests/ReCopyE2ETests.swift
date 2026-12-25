@@ -1029,6 +1029,100 @@ private final class ResultBox<T>: @unchecked Sendable {
     var value: Result<T, Error>?
 }
 
+// The tutorial. An extension, so the class body stays under SwiftLint's limit.
+extension ReCopyE2ETests {
+    func test27TutorialShowsOnceAfterTheFirstInstall() {
+        launch(open: "welcome")
+        XCTAssertTrue(app.windows["welcome"].waitForExistence(timeout: timeout))
+        send("vaultPicked")
+        let tutorial = app.windows["tutorial"]
+        XCTAssertTrue(tutorial.waitForExistence(timeout: timeout), "Picking the first vault leads to the tutorial")
+        XCTAssertTrue(waitUntil { !self.app.windows["welcome"].exists })
+        XCTAssertTrue(element("tutorial.todo.copy").exists)
+        XCTAssertFalse(element("tutorial.field").isEnabled, "Pasting comes last")
+        settle()
+        screenshot(tutorial, "80-tutorial-copy")
+
+        // Opening the window before copying doesn't skip a step.
+        send("panel")
+        XCTAssertTrue(element("panel.search").waitForExistence(timeout: timeout))
+        send("hide")
+        XCTAssertTrue(waitUntil { !self.element("panel.search").exists })
+        XCTAssertTrue(element("tutorial.todo.copy").exists)
+
+        let sample = "ReCopy remembers everything I copy."
+        XCTAssertEqual(text(of: element("tutorial.sample")), sample)
+        copyInApp { $0.setString(sample, forType: .string) }
+        XCTAssertTrue(element("tutorial.done.copy").waitForExistence(timeout: timeout), "The copy is noticed")
+        settle()
+        screenshot(tutorial, "81-tutorial-open")
+
+        // From another app: the entry still goes to the tutorial, not back there.
+        finder.activate()
+        XCTAssertTrue(finder.wait(for: .runningForeground, timeout: timeout))
+        send("panel")
+        XCTAssertTrue(waitUntil { self.element("panel.toast").exists }, "The clipboard window says what to press")
+        XCTAssertTrue(row(containing: sample).exists, "The copy is in the history")
+        settle()
+        screenshot(panel, "82-tutorial-clipboard-window")
+        clipboard.clearContents()
+        // From the pinned entry, which comes first, to the copy. (A click selects only after the double-click interval.)
+        panel.typeKey(.downArrow, modifierFlags: [])
+        // Copies instead of ↩, which needs Accessibility.
+        panel.typeKey(.return, modifierFlags: .command)
+        XCTAssertTrue(waitUntil { !self.element("panel.search").exists })
+        XCTAssertTrue(element("tutorial.done.open").waitForExistence(timeout: timeout))
+        settle()
+        screenshot(tutorial, "83-tutorial-paste")
+
+        // The practice field has the keyboard without a click. Typing isn't pasting.
+        app.typeText("a")
+        XCTAssertTrue(waitUntil { self.element("tutorial.field").value as? String == "a" }, "The field has the keyboard")
+        XCTAssertTrue(element("tutorial.todo.paste").exists)
+        app.typeKey(.delete, modifierFlags: [])
+        send("paste")
+        XCTAssertTrue(element("tutorial.done.paste").waitForExistence(timeout: timeout), "The paste is noticed")
+        XCTAssertEqual(element("tutorial.field").value as? String, sample)
+        XCTAssertTrue(element("tutorial.tips").exists, "Then come tips")
+        settle()
+        screenshot(tutorial, "84-tutorial-done")
+        element("tutorial.finish").click()
+        XCTAssertTrue(waitUntil { !tutorial.exists })
+
+        // Seen once: picking a vault again doesn't bring it back.
+        app.terminate()
+        launch(open: "welcome", keepDefaults: true)
+        XCTAssertTrue(app.windows["welcome"].waitForExistence(timeout: timeout))
+        send("vaultPicked")
+        XCTAssertTrue(waitUntil { !self.app.windows["welcome"].exists })
+        XCTAssertFalse(app.windows["tutorial"].exists, "The tutorial isn't shown again")
+    }
+
+    func test27bTutorialCanBeStartedAgainFromSettings() {
+        launch(open: "settings")
+        let settings = app.windows["settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: timeout))
+        openSettingsPage("general", in: settings)
+        let start = element("settings.tutorial")
+        XCTAssertTrue(start.waitForExistence(timeout: timeout))
+        reveal(start, in: settings)
+        settle()
+        screenshot(settings, "85-tutorial-in-settings")
+        start.click()
+        let tutorial = app.windows["tutorial"]
+        XCTAssertTrue(tutorial.waitForExistence(timeout: timeout))
+        copyInApp { $0.setString("First try", forType: .string) }
+        XCTAssertTrue(element("tutorial.done.copy").waitForExistence(timeout: timeout))
+        element("tutorial.skip").click()
+        XCTAssertTrue(waitUntil { !tutorial.exists }, "Skip closes it at any step")
+
+        // As often as wanted, from the first step.
+        start.click()
+        XCTAssertTrue(tutorial.waitForExistence(timeout: timeout))
+        XCTAssertTrue(element("tutorial.todo.copy").waitForExistence(timeout: timeout), "It starts over")
+    }
+}
+
 // Delete Entries' note and group filters. An extension, so the class body stays under SwiftLint's limit.
 extension ReCopyE2ETests {
     func test14cDeletingKeepsNotedAndGroupedEntries() {

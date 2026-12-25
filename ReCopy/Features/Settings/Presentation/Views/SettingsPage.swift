@@ -59,7 +59,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
     /// What the sidebar search matches: the pane's name and the settings on it.
     var searchText: String {
         let settings: [LocalizedStringResource] = switch self {
-        case .general: [.settingsVault, .settingsVaultFolder, .vaultChange, .settingsLaunchAtLogin]
+        case .general: [.settingsVault, .settingsVaultFolder, .vaultChange, .settingsLaunchAtLogin, .settingsTutorial]
         case .history: [.settingsKeepHistory, .settingsLinkPreviews, .settingsUniversalClipboard, .settingsTextRecognition,
                         .settingsRecognitionMode, .storageTitle, .storageUsed, .cleanupTitle, .cleanupPeriod]
         case .pasting: [.settingsPasteDirectly, .settingsSounds, .settingsCopySound, .settingsPasteSound]
@@ -96,6 +96,7 @@ private struct SidebarIcon: View {
 
 /// Settings: a searchable sidebar of panes, and the chosen one.
 struct SettingsPage: View {
+    let showTutorial: () -> Void
     @Environment(AppContainer.self) private var container
     @State private var search = ""
 
@@ -136,7 +137,7 @@ struct SettingsPage: View {
     private func pane(_ pane: SettingsPane) -> some View {
         SettingsPaneLayout(pane: pane) {
             switch pane {
-            case .general: GeneralSettingsPage()
+            case .general: GeneralSettingsPage(showTutorial: showTutorial)
             case .updates: UpdatesSettingsPage()
             case .about: AboutSettingsPage()
             default:

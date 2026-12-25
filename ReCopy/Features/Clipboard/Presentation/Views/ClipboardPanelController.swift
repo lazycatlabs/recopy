@@ -11,13 +11,15 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate {
     /// Paste Special's options, opened at the pointer in place of the clipboard window.
     private var specialPanel: FloatingPanel?
     private var keyMonitor: Any?
-    /// The app in front when the window opened, which gets the keyboard back when it closes.
-    private var previousApp: NSRunningApplication?
+    /// The app in front when the window opened, which gets the keyboard back when it closes; nil for a window of ReCopy's.
+    var previousApp: NSRunningApplication?
     private let guides = PanelGuides()
     /// Where the pointer and the window were when the current drag began.
     private var dragStart: (mouse: NSPoint, origin: NSPoint)?
     /// Opens Settings and the annotation editor, which live in ordinary windows.
     var showSettings: () -> Void = {}
+    /// Called each time the clipboard window opens; the tutorial waits for it.
+    var onShow: (() -> Void)?
 
     init(container: AppContainer) {
         self.container = container
@@ -78,6 +80,7 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate {
         panel.makeKeyAndOrderFront(nil)
         panel.invalidateShadow()
         installKeyMonitor()
+        onShow?()
     }
 
     /// - Parameter restoringFocus: give the keyboard back to the app the user was in. Off when another

@@ -53,6 +53,11 @@ enum MacWindows {
         windows[id]?.isVisible == true
     }
 
+    /// Above ReCopy's other windows, without taking the keyboard: it gets it when the clipboard window closes.
+    static func orderFront(id: String) {
+        windows[id]?.orderFrontRegardless()
+    }
+
     static func close(id: String) {
         windows[id]?.close()
     }

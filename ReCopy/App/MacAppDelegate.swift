@@ -63,7 +63,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
 
     func showSettings() {
         MacWindows.show(id: "settings", title: L(.settingsTitle), size: Metrics.Settings.windowSize, fullSize: true) {
-            SettingsPage().environment(container)
+            SettingsPage { [weak self] in self?.showTutorial() }.environment(container)
         }
     }
 
@@ -80,7 +80,38 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
 
     func showWelcome() {
         MacWindows.show(id: "welcome", title: L(.appName), size: Metrics.Settings.welcomeSize) {
-            VaultPickerPage { MacWindows.close(id: "welcome") }.environment(container)
+            VaultPickerPage { [weak self] in self?.finishWelcome() }.environment(container)
+        }
+    }
+
+    /// The first vault was picked: on to the tutorial, once per Mac.
+    func finishWelcome() {
+        // Before closing the welcome window, so ReCopy doesn't turn back into a menu bar app in between.
+        if !Tutorial.isSeen { showTutorial() }
+        MacWindows.close(id: "welcome")
+    }
+
+    func showTutorial() {
+        guard container.session != nil else { return }
+        Tutorial.isSeen = true
+        let model = TutorialModel()
+        MacWindows.show(id: "tutorial", title: L(.settingsTutorial), size: Metrics.Tutorial.windowSize,
+                        onClose: { [weak self] in
+                            self?.panel.onShow = nil
+                            self?.container.onCapture = nil
+                        }, content: { [container] in
+            TutorialPage(container: container, model: model) { MacWindows.close(id: "tutorial") }
+        })
+        // After `show`, which ends a tutorial that was already open.
+        container.onCapture = { model.copied() }
+        panel.onShow = { [weak self] in
+            model.openedHistory()
+            guard model.step == .paste else { return }
+            // Opened from another app or not, the entry goes to the practice field.
+            self?.panel.previousApp = nil
+            MacWindows.orderFront(id: "tutorial")
+            // The clipboard window covers the tutorial, so it says what to do next.
+            self?.panel.showToast(L(.tutorialPanelHint(HotKeyStore.shared[.paste].displayText)))
         }
     }
 }

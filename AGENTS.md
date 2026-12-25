@@ -61,6 +61,7 @@ ReCopy/
     ├── Settings/                   # AppSettings (vault config), SupportLinks, SettingsPage and one …SettingsPage per pane
     ├── Updates/                    # GitHub releases check, in-app update (UpdateInstaller), UpdatesSettingsPage
     ├── Migration/                  # Raycast import, ImportSettingsPage
+    ├── Tutorial/                   # Hands-on tutorial after the first vault is picked, and from Settings › General
     └── Vault/                      # Folder picking, the bookmark, OnboardingPage and VaultPickerPage
 ```
 
